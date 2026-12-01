@@ -16,3 +16,10 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 
 export const WithSidebar: Story = { args: { sidebar: <Text>Sidebar content</Text> } }
+
+export const WithAside: Story = {
+  args: {
+    sidebar: <Text>Sidebar content</Text>,
+    aside: { opened: true, content: <Text>Aside content</Text> },
+  },
+}

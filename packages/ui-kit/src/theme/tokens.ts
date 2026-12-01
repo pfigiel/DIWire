@@ -36,7 +36,11 @@ export const tokens = {
   },
   spacing: { xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem' },
   radius: { md: '0.625rem', lg: '1rem', full: '9999px' },
-  shell: { header: { height: '3.75rem' }, sidebar: { width: '21.25rem' } },
+  shell: {
+    header: { height: '3.75rem' },
+    sidebar: { width: '21.25rem' },
+    aside: { width: '18rem' },
+  },
   step: { marker: { size: '1.5rem' } },
   dropzone: { width: '40rem', mark: { size: '4rem' }, icon: { size: '1.75rem' } },
   logo: {
@@ -47,6 +51,8 @@ export const tokens = {
   layout: { width: { xs: '18rem', sm: '25rem', lg: '70rem' } },
   /** What a plan lies on: darker than the page, so the sheet's own paper stands out. */
   workspace: { background: { color: '#e3e6eb' } },
+  /** Each group of electrical fittings is told apart on the plan by its own colour. */
+  electrical: { sockets: { color: '#e8590c' } },
   shadow: { md: '0 4px 16px rgb(22 24 29 / 8%)' },
   motion: { duration: '200ms', easing: 'ease' },
 } as const

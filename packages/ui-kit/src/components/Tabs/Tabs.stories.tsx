@@ -14,6 +14,7 @@ const meta = {
         </Tabs.Tab>
       </>
     ),
+    onChange: () => undefined,
   },
 } satisfies Meta<typeof Tabs>
 

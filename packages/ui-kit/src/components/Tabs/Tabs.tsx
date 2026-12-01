@@ -7,6 +7,7 @@ export type Props = {
   /** Names the tab list for assistive technology. */
   label: string
   children: ReactNode
+  onChange: (value: string) => void
 }
 
 type TabProps = {
@@ -21,12 +22,18 @@ const Tab = ({ value, disabled, children }: TabProps) => (
   </MantineTabs.Tab>
 )
 
-export const Tabs = ({ value, label, children }: Props) => (
-  <MantineTabs value={value} className={classes.root}>
-    <MantineTabs.List aria-label={label} className={classes.list}>
-      {children}
-    </MantineTabs.List>
-  </MantineTabs>
-)
+export const Tabs = ({ value, label, children, onChange }: Props) => {
+  const change = (next: string | null) => {
+    if (next !== null) onChange(next)
+  }
+
+  return (
+    <MantineTabs value={value} className={classes.root} onChange={change}>
+      <MantineTabs.List aria-label={label} className={classes.list}>
+        {children}
+      </MantineTabs.List>
+    </MantineTabs>
+  )
+}
 
 Tabs.Tab = Tab
