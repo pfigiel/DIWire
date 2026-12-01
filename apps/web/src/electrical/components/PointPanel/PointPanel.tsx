@@ -75,8 +75,15 @@ export const PointPanel = ({
 
   return (
     <section aria-label={t('electrical.point.label')} className={classes.root}>
-      <div className={classes.box}>
-        <Heading order={2} size="sm">
+      {refused ? (
+        <div role="alert">
+          <Text size="sm">
+            {t('electrical.point.refused', { clearance: centimetersLabelOf(clearanceCm) })}
+          </Text>
+        </div>
+      ) : null}
+      <div className={classes.section}>
+        <Heading order={2} className={classes.label}>
           {t('electrical.box.label')}
         </Heading>
         <div className={classes.tiles}>
@@ -122,45 +129,49 @@ export const PointPanel = ({
         ) : null}
       </div>
       {holds(point, 'switch') ? (
-        <SwitchControls
-          point={point}
-          points={points}
-          rooms={rooms}
-          walls={walls}
-          linking={linking}
-          onLinkingChange={onLinkingChange}
-          onUnlink={onUnlink}
-        />
-      ) : null}
-      {refused ? (
-        <div role="alert">
-          <Text size="sm">
-            {t('electrical.point.refused', { clearance: centimetersLabelOf(clearanceCm) })}
-          </Text>
+        <div className={classes.section}>
+          <Heading order={2} className={classes.label}>
+            {t('electrical.links.label')}
+          </Heading>
+          <SwitchControls
+            point={point}
+            points={points}
+            rooms={rooms}
+            walls={walls}
+            linking={linking}
+            onLinkingChange={onLinkingChange}
+            onUnlink={onUnlink}
+          />
         </div>
       ) : null}
-      <RichTextEditor
-        label={t('electrical.point.note.label')}
-        controlLabels={{
-          bold: t('electrical.point.note.bold'),
-          italic: t('electrical.point.note.italic'),
-          underline: t('electrical.point.note.underline'),
-          strike: t('electrical.point.note.strike'),
-          bulletList: t('electrical.point.note.bulletList'),
-          orderedList: t('electrical.point.note.orderedList'),
-        }}
-        value={point.note ?? ''}
-        onChange={(note) => onChange({ note })}
-      />
-      <Button
-        variant="secondary"
-        size="sm"
-        tone="danger"
-        icon={<IconTrash aria-hidden />}
-        onClick={onDelete}
-      >
-        {t('electrical.point.delete')}
-      </Button>
+      <div className={classes.section}>
+        <RichTextEditor
+          label={t('electrical.point.note.label')}
+          labelClassName={classes.label}
+          controlLabels={{
+            bold: t('electrical.point.note.bold'),
+            italic: t('electrical.point.note.italic'),
+            underline: t('electrical.point.note.underline'),
+            strike: t('electrical.point.note.strike'),
+            bulletList: t('electrical.point.note.bulletList'),
+            orderedList: t('electrical.point.note.orderedList'),
+          }}
+          value={point.note ?? ''}
+          onChange={(note) => onChange({ note })}
+        />
+      </div>
+      <div className={classes.section}>
+        <Button
+          variant="secondary"
+          size="sm"
+          tone="danger"
+          icon={<IconTrash aria-hidden />}
+          className={classes.action}
+          onClick={onDelete}
+        >
+          {t('electrical.point.delete')}
+        </Button>
+      </div>
     </section>
   )
 }

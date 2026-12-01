@@ -23,3 +23,7 @@
   flex: 1;
   font-size: var(--dw-text-font-size-sm);
 }
+
+.action {
+  width: 100%;
+}

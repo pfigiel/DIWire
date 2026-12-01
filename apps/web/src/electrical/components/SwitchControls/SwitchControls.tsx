@@ -1,6 +1,6 @@
 import { IconLink, IconX } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Heading, IconButton, Text } from '@diwire/ui-kit'
+import { Button, IconButton, Text } from '@diwire/ui-kit'
 import { roomOf } from '@/electrical/utils/points'
 import { otherSwitchesOf } from '@/electrical/utils/switch-links'
 import type { Region } from '@/floor-plan/utils/regions-of'
@@ -19,7 +19,7 @@ type Props = {
   onUnlink: (lightId: string) => void
 }
 
-/** The light points a switch turns on, and the way into picking them on the plan. */
+/** The light points a switch turns on, and the way into picking them on the plan; its panel names the section. */
 export const SwitchControls = ({
   point,
   points,
@@ -49,9 +49,6 @@ export const SwitchControls = ({
 
   return (
     <div className={classes.root}>
-      <Heading order={2} size="sm">
-        {t('electrical.links.label')}
-      </Heading>
       {lights.length > 0 ? (
         <ul className={classes.lights}>
           {lights.map(({ id, label }) => (
@@ -69,7 +66,12 @@ export const SwitchControls = ({
         </ul>
       ) : null}
       {linking ? (
-        <Button variant="primary" size="sm" onClick={() => onLinkingChange(false)}>
+        <Button
+          variant="primary"
+          size="sm"
+          className={classes.action}
+          onClick={() => onLinkingChange(false)}
+        >
           {t('electrical.links.done')}
         </Button>
       ) : (
@@ -77,6 +79,7 @@ export const SwitchControls = ({
           variant="secondary"
           size="sm"
           icon={<IconLink aria-hidden />}
+          className={classes.action}
           onClick={() => onLinkingChange(true)}
         >
           {t('electrical.links.start')}

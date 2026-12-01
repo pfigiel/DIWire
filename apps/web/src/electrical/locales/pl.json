@@ -62,7 +62,7 @@
   "links": {
     "label": "Steruje",
     "unlink": "Odłącz: {{light}}",
-    "start": "Połącz z punktami świetlnymi",
+    "start": "Połącz ze światłami",
     "done": "Gotowe",
     "banner": "Kliknij punkty świetlne, którymi steruje ten łącznik",
     "alsoFrom": "Te punkty mają też łączniki: {{switches}}"
