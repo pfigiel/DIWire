@@ -8,7 +8,7 @@ const FloorRoute = () => {
   return <FloorPlanScreen projectId={projectId} floorId={floorId} />
 }
 
-export const Route = createFileRoute('/_authenticated/projects/$projectId/floors/$floorId')({
+export const Route = createFileRoute('/_authenticated/projects/$projectId/floors/$floorId/')({
   loader: ({ context, params: { projectId } }) =>
     context.queryClient.ensureQueryData(projectQuery(projectId)),
   component: FloorRoute,
