@@ -32,3 +32,14 @@
     opacity: 1;
   }
 }
+
+.badge {
+  fill: var(--dw-text-color-default);
+}
+
+.badgeLabel {
+  fill: var(--dw-surface-1-background-color);
+  font-size: var(--dw-text-font-size-xs);
+  font-weight: var(--dw-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}

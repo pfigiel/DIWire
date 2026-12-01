@@ -1,15 +1,11 @@
 import { groupOf } from '@/electrical/utils/elements'
-import { symbolRadiusPx } from '@/electrical/utils/points'
+import { symbolDesignRadius, symbolFit } from '@/electrical/utils/points'
 import type { ElementKind } from '@/projects/api/project-query'
 import classes from './ElementSymbol.module.css'
 
 type Props = {
   kind: ElementKind
 }
-
-/** The symbols are drawn on a 16-unit radius, then fitted to the plan's symbol size. */
-const designRadius = 16
-const fit = (symbolRadiusPx - 1) / designRadius
 
 /** What sits inside the ring: the mark that tells one fitting of a group from another. */
 const markOf = (kind: ElementKind) => {
@@ -53,9 +49,14 @@ const threePhase = (kind: ElementKind) => kind === 'threePhaseSocket' || kind ==
 
 /** A fitting as the plan draws it, centred on the origin and measured in screen pixels. */
 export const ElementSymbol = ({ kind }: Props) => (
-  <g aria-hidden className={classes.root} data-group={groupOf(kind)} transform={`scale(${fit})`}>
+  <g
+    aria-hidden
+    className={classes.root}
+    data-group={groupOf(kind)}
+    transform={`scale(${symbolFit})`}
+  >
     {threePhase(kind) ? <circle className={classes.outer} r={19} /> : null}
-    <circle className={classes.body} r={designRadius} />
+    <circle className={classes.body} r={symbolDesignRadius} />
     {markOf(kind)}
   </g>
 )

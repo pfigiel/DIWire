@@ -9,9 +9,14 @@ const degrees = new Intl.NumberFormat(locale, {
 
 const spans = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
 
+const counts = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
+
 /** A length in centimetres as a bare number, for a plan where every figure is in centimetres. */
 export const spanLabelOf = (length: number) => spans.format(length)
 
 export const centimetersLabelOf = (length: number) => `${centimeters.format(length)} cm`
 
 export const degreesLabelOf = (angle: number) => `${degrees.format(angle)}°`
+
+/** How many of one fitting a box holds, as the plan writes it beside the symbol. */
+export const quantityLabelOf = (count: number) => `×${counts.format(count)}`

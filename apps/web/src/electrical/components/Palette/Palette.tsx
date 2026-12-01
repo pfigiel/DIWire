@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Heading, OptionButton, Switch, Text } from '@diwire/ui-kit'
 import { elementGroups } from '@/electrical/utils/elements'
-import { symbolRadiusPx } from '@/electrical/utils/points'
 import type { ElementKind } from '@/projects/api/project-query'
-import { ElementSymbol } from '../ElementSymbol'
+import { ElementIcon } from '../ElementIcon'
 import classes from './Palette.module.css'
 
 type Props = {
@@ -17,9 +16,6 @@ type Props = {
   onSnapChange: (snap: boolean) => void
   onUnderlayChange: (shown: boolean) => void
 }
-
-/** Room for a 400 V fitting's outer ring. */
-const iconBox = symbolRadiusPx + 3
 
 export const Palette = ({
   tool,
@@ -48,15 +44,7 @@ export const Palette = ({
             <OptionButton
               key={kind}
               selected={tool === kind}
-              icon={
-                <svg
-                  aria-hidden
-                  className={classes.icon}
-                  viewBox={`${-iconBox} ${-iconBox} ${2 * iconBox} ${2 * iconBox}`}
-                >
-                  <ElementSymbol kind={kind} />
-                </svg>
-              }
+              icon={<ElementIcon kind={kind} />}
               onClick={() => onSelectTool(kind)}
             >
               {t(`electrical.elements.${kind}`)}

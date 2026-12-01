@@ -1,27 +1,93 @@
+import { IconPlus } from '@tabler/icons-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Heading, Text } from '@diwire/ui-kit'
+import { Button, ChipGroup, Heading, OptionButton, Text, useDisclosure } from '@diwire/ui-kit'
+import { elementGroups, elementsWithOf, type ElementGroup } from '@/electrical/utils/elements'
 import { clearanceCm } from '@/electrical/utils/wall-positions'
 import { centimetersLabelOf } from '@/formatting/labels'
-import type { ElectricalPoint } from '@/projects/api/project-query'
+import type { ElectricalPoint, ElementKind, PointElement } from '@/projects/api/project-query'
+import { ElementIcon } from '../ElementIcon'
+import { ElementTile } from '../ElementTile'
 import classes from './PointPanel.module.css'
 
 type Props = {
   point: ElectricalPoint
   /** Whether the last position typed for the point was turned down. */
   refused: boolean
+  onElementsChange: (elements: PointElement[]) => void
   onDelete: () => void
 }
 
-export const PointPanel = ({ point, refused, onDelete }: Props) => {
+export const PointPanel = ({ point, refused, onElementsChange, onDelete }: Props) => {
   const { t } = useTranslation()
+  const [pickerOpened, picker] = useDisclosure(false)
+  const [group, setGroup] = useState<ElementGroup | null>(null)
+  const { elements } = point
+  const groupKinds: readonly ElementKind[] =
+    elementGroups.find((entry) => entry.group === group)?.kinds ?? []
+
+  const add = (kind: ElementKind) => {
+    onElementsChange(elementsWithOf(elements, kind))
+    picker.close()
+    setGroup(null)
+  }
+
+  const changeQuantity = (kind: ElementKind, quantity: number) =>
+    onElementsChange(
+      elements.map((element) => (element.kind === kind ? { ...element, quantity } : element)),
+    )
+
+  const remove = (kind: ElementKind) =>
+    onElementsChange(elements.filter((element) => element.kind !== kind))
 
   return (
     <section aria-label={t('electrical.point.label')} className={classes.root}>
-      {point.elements.map(({ kind }) => (
-        <Heading key={kind} order={2} size="sm">
-          {t(`electrical.elements.${kind}`)}
-        </Heading>
-      ))}
+      <Heading order={2} size="sm">
+        {t('electrical.box.label')}
+      </Heading>
+      <div className={classes.tiles}>
+        {elements.map((element) => (
+          <ElementTile
+            key={element.kind}
+            element={element}
+            removable={elements.length > 1}
+            onQuantityChange={(quantity) => changeQuantity(element.kind, quantity)}
+            onRemove={() => remove(element.kind)}
+          />
+        ))}
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<IconPlus aria-hidden />}
+          className={classes.add}
+          onClick={picker.toggle}
+        >
+          {t('electrical.box.add')}
+        </Button>
+      </div>
+      {pickerOpened ? (
+        <div data-surface className={classes.picker}>
+          <ChipGroup
+            label={t('electrical.box.groups')}
+            value={group}
+            options={elementGroups.map((entry) => ({
+              value: entry.group,
+              label: t(`electrical.palette.groups.${entry.group}`),
+            }))}
+            onChange={setGroup}
+          />
+          {groupKinds.map((kind) => (
+            <OptionButton
+              key={kind}
+              selected={false}
+              icon={<ElementIcon kind={kind} />}
+              onClick={() => add(kind)}
+            >
+              {t(`electrical.elements.${kind}`)}
+            </OptionButton>
+          ))}
+        </div>
+      ) : null}
       <Text size="sm" tone="dimmed">
         {t('electrical.point.position')}
       </Text>

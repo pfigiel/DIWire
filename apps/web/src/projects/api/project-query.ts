@@ -100,7 +100,7 @@ export type ElementKind =
   | 'wireEnd400'
 
 /** One kind of fitting in a point, and how many of it the box holds. */
-type PointElement = {
+export type PointElement = {
   kind: ElementKind
   quantity: number
 }

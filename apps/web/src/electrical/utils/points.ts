@@ -27,6 +27,10 @@ import {
 /** How big a point's symbol is drawn, in screen pixels, whatever the zoom. */
 export const symbolRadiusPx = 11
 
+/** Symbols are drawn on a 16-unit radius, then fitted to the plan's symbol size. */
+export const symbolDesignRadius = 16
+export const symbolFit = (symbolRadiusPx - 1) / symbolDesignRadius
+
 /** Which of a point's distances: to a corner of its wall, or to the wall met one way across its room. */
 export type MarkSide = WallSide | Direction
 

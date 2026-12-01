@@ -2,3 +2,21 @@
   display: grid;
   gap: var(--dw-spacing-sm);
 }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--dw-element-tile-width), 1fr));
+  gap: var(--dw-spacing-xs);
+}
+
+.add {
+  height: auto;
+  min-height: var(--dw-element-tile-min-height);
+}
+
+.picker {
+  display: grid;
+  gap: var(--dw-spacing-sm);
+  padding: var(--dw-spacing-sm);
+  border-radius: var(--dw-radius-md);
+}

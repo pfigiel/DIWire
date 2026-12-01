@@ -1,0 +1,23 @@
+.selection {
+  fill: none;
+  stroke: var(--dw-accent-color-default);
+  stroke-width: 2;
+}
+
+.body {
+  fill: var(--dw-surface-1-background-color);
+  stroke: var(--dw-text-color-default);
+  stroke-width: 2;
+}
+
+.divider {
+  stroke: var(--dw-border-color);
+  stroke-width: 1.5;
+}
+
+.label {
+  fill: var(--dw-text-color-default);
+  font-size: var(--dw-text-font-size-xs);
+  font-weight: var(--dw-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

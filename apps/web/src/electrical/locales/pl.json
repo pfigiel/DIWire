@@ -2,7 +2,7 @@
   "canvas": "Rzut kondygnacji z punktami elektrycznymi",
   "palette": {
     "label": "Elementy do postawienia",
-    "hint": "Wybierz element, a potem kliknij na rzucie, żeby go postawić.",
+    "hint": "Wybierz element, a potem kliknij na rzucie, żeby go postawić, albo na istniejący punkt, żeby dodać go do jego puszki.",
     "snap": "Przyciągaj do ścian",
     "groups": {
       "sockets": "Gniazda",
@@ -34,6 +34,14 @@
     "window": "To okno sięga podłogi. Punkt na ścianie nie może stać pod nim ani bliżej niż {{clearance}} od niego.",
     "tight": "Ten odcinek ściany jest za krótki na punkt.",
     "inWall": "Punkt nie może stać w ścianie. Włącz przyciąganie do ścian, żeby postawić go na jej licu."
+  },
+  "box": {
+    "label": "Puszka",
+    "add": "Dodaj",
+    "groups": "Grupa elementów do dodania",
+    "remove": "Usuń z puszki: {{element}}",
+    "fewer": "Mniej: {{element}}",
+    "more": "Więcej: {{element}}"
   },
   "point": {
     "label": "Wybrany punkt",

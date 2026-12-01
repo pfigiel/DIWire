@@ -1,6 +1,9 @@
 import { symbolCenterOf, symbolRadiusPx } from '@/electrical/utils/points'
-import type { ElectricalPoint, Wall } from '@/projects/api/project-query'
+import { quantityLabelOf } from '@/formatting/labels'
+import type { ElectricalPoint, PointElement, Wall } from '@/projects/api/project-query'
+import { BoxSymbol } from '../BoxSymbol'
 import { ElementSymbol } from '../ElementSymbol'
+import { ExpandedBox } from '../ExpandedBox'
 import classes from './PointShapes.module.css'
 
 type Props = {
@@ -22,14 +25,63 @@ type ShapeProps = {
 
 const selectionGapPx = 4
 const slashPx = 8
+const badgeHeightPx = 16
+const badgeCharacterPx = 7
+const badgePaddingPx = 5
+
+const Badge = ({ quantity }: { quantity: number }) => {
+  const label = quantityLabelOf(quantity)
+  const width = label.length * badgeCharacterPx + 2 * badgePaddingPx
+  const x = symbolRadiusPx / 2
+
+  return (
+    <g aria-hidden>
+      <rect
+        className={classes.badge}
+        x={x}
+        y={-symbolRadiusPx - badgeHeightPx / 2}
+        width={width}
+        height={badgeHeightPx}
+        rx={badgeHeightPx / 2}
+      />
+      <text
+        className={classes.badgeLabel}
+        x={x + width / 2}
+        y={-symbolRadiusPx}
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
+        {label}
+      </text>
+    </g>
+  )
+}
+
+/** One kind of fitting keeps its own symbol, with a count from two up; several kinds share the box symbol. */
+const Collapsed = ({ elements }: { elements: PointElement[] }) => {
+  const [only] = elements
+
+  if (elements.length > 1 || only === undefined) return <BoxSymbol elements={elements} />
+
+  return (
+    <>
+      <ElementSymbol kind={only.kind} />
+      {only.quantity > 1 ? <Badge quantity={only.quantity} /> : null}
+    </>
+  )
+}
+
+/** Whether the box holds more than a single fitting, so selecting it is worth opening out. */
+const holdsSeveral = (elements: PointElement[]) =>
+  elements.length > 1 || elements.some(({ quantity }) => quantity > 1)
 
 const Shape = ({ point, walls, state, scale }: ShapeProps) => {
   const center = symbolCenterOf(point, walls, scale)
-  const [element] = point.elements
 
-  if (center === undefined || element === undefined) return null
+  if (center === undefined || point.elements.length === 0) return null
 
   const { x, y } = center
+  const expanded = state === 'selected' && holdsSeveral(point.elements)
 
   return (
     <g
@@ -37,8 +89,14 @@ const Shape = ({ point, walls, state, scale }: ShapeProps) => {
       data-state={state}
       transform={`translate(${x} ${y}) scale(${1 / scale})`}
     >
-      <circle className={classes.selection} r={symbolRadiusPx + selectionGapPx} />
-      <ElementSymbol kind={element.kind} />
+      {expanded ? (
+        <ExpandedBox elements={point.elements} />
+      ) : (
+        <>
+          <circle className={classes.selection} r={symbolRadiusPx + selectionGapPx} />
+          <Collapsed elements={point.elements} />
+        </>
+      )}
       {state === 'blocked' ? (
         <path className={classes.slash} d={`M${-slashPx} ${slashPx}L${slashPx} ${-slashPx}`} />
       ) : null}
@@ -46,9 +104,15 @@ const Shape = ({ point, walls, state, scale }: ShapeProps) => {
   )
 }
 
+// The selected point is drawn last, so its opened-out box lies over its neighbours.
+const inDrawingOrderOf = (points: ElectricalPoint[], selectedId: string | null) => [
+  ...points.filter(({ id }) => id !== selectedId),
+  ...points.filter(({ id }) => id === selectedId),
+]
+
 export const PointShapes = ({ points, walls, ghost, selectedId, scale }: Props) => (
   <g>
-    {points.map((point) => (
+    {inDrawingOrderOf(points, selectedId).map((point) => (
       <Shape
         key={point.id}
         point={point}

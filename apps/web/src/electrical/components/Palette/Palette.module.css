@@ -26,8 +26,3 @@
     background-color: var(--dw-electrical-$(group)-color);
   }
 }
-
-.icon {
-  width: var(--dw-icon-size-md);
-  height: var(--dw-icon-size-md);
-}

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppShell, Text } from '@diwire/ui-kit'
+import { AppShell } from '@diwire/ui-kit'
+import { elementsWithOf } from '@/electrical/utils/elements'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
 import {
   distancedPointOf,
@@ -9,7 +10,6 @@ import {
   standingPointsOf,
   type MarkSide,
 } from '@/electrical/utils/points'
-import { clearanceCm } from '@/electrical/utils/wall-positions'
 import { EditorHeader } from '@/floor-plan/components/EditorHeader'
 import { FloorMenu } from '@/floor-plan/components/FloorMenu'
 import { InlineField } from '@/floor-plan/components/InlineField'
@@ -27,19 +27,20 @@ import { regionsOf } from '@/floor-plan/utils/regions-of'
 import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
-import { centimetersLabelOf } from '@/formatting/labels'
 import type {
   ElectricalPoint,
   ElementKind,
   Floor,
   Outline,
   Plan,
+  PointElement,
   Project,
   Rect,
 } from '@/projects/api/project-query'
 import { Palette } from '../Palette'
 import { PointPanel } from '../PointPanel'
 import { PointShapes } from '../PointShapes'
+import { RefusalNote } from '../RefusalNote'
 import classes from './ElectricalEditor.module.css'
 
 type Props = {
@@ -104,6 +105,9 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     setRefused(false)
   }
 
+  const changeElements = (id: string, elements: PointElement[]) =>
+    commit(points.map((point) => (point.id === id ? { ...point, elements } : point)))
+
   const removeSelected = () => {
     if (selectedId === null) return
 
@@ -111,8 +115,8 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     select(null)
   }
 
-  // A distance label of the selected point starts typing; a point is selected; while placing, a spot
-  // that takes the tool's element gets a new one, selected, and any other keeps placing.
+  // A distance label starts typing; a point is selected, taking the tool's element into its box; a
+  // spot that takes the element gets a new point, selected, and any other keeps placing.
   const pick = (at: Point, scale: number) => {
     const mark = marksAt(scale).find(({ mark: { labelAt }, label }) =>
       hits(at, labelAt, labelSizeOf(label, false), scale),
@@ -122,6 +126,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     if (mark !== undefined) {
       setEditing({ side: mark.side, at: mark.mark.labelAt, label: mark.label })
     } else if (hit !== undefined) {
+      if (tool !== null) changeElements(hit.id, elementsWithOf(hit.elements, tool))
       select(hit.id)
     } else if (tool !== null) {
       const placed = placedAt(tool, crypto.randomUUID(), at, scale)
@@ -207,15 +212,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
           at: pointer.point,
           side: 'right' as const,
           passive: true,
-          content: (
-            <div role="status" className={classes.note}>
-              <Text size="sm">
-                {t(`electrical.refusals.${refusal}`, {
-                  clearance: centimetersLabelOf(clearanceCm),
-                })}
-              </Text>
-            </div>
-          ),
+          content: <RefusalNote refusal={refusal} />,
         }
 
   return (
@@ -240,7 +237,13 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
           opened: selected !== undefined,
           content:
             selected === undefined ? null : (
-              <PointPanel point={selected} refused={refused} onDelete={removeSelected} />
+              <PointPanel
+                key={selected.id}
+                point={selected}
+                refused={refused}
+                onElementsChange={(elements) => changeElements(selected.id, elements)}
+                onDelete={removeSelected}
+              />
             ),
         }}
       >

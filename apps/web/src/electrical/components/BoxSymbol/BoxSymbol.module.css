@@ -1,0 +1,11 @@
+.body {
+  fill: var(--dw-surface-1-background-color);
+  stroke: var(--dw-electrical-box-color);
+  stroke-width: 3.5;
+}
+
+@each $group in sockets, lights, switches, network, tv, audio, wires {
+  .dot[data-group='$(group)'] {
+    fill: var(--dw-electrical-$(group)-color);
+  }
+}
