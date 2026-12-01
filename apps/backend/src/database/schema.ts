@@ -26,14 +26,35 @@ type Opening = {
   opensTo: 'min' | 'max'
 }
 
+type ElementKind =
+  | 'socket'
+  | 'threePhaseSocket'
+  | 'lightPoint'
+  | 'switch'
+  | 'rj45Socket'
+  | 'networkWireEnd'
+  | 'tvSocket'
+  | 'tvWireEnd'
+  | 'speaker'
+  | 'speakerWireEnd'
+  | 'wireEnd230'
+  | 'wireEnd400'
+
+type AxisAnchor = { wallId: string; face: 'min' | 'max'; offsetCm: number }
+
 type ElectricalPoint = {
   id: string
-  wallId: string
-  face: 'min' | 'max'
-  anchor: 'from' | 'to'
-  anchorWallId: string | null
-  offsetCm: number
-  elements: { kind: 'socket'; quantity: number }[]
+  position:
+    | {
+        kind: 'wall'
+        wallId: string
+        face: 'min' | 'max'
+        anchor: 'from' | 'to'
+        anchorWallId: string | null
+        offsetCm: number
+      }
+    | { kind: 'free'; x: AxisAnchor; y: AxisAnchor }
+  elements: { kind: ElementKind; quantity: number }[]
 }
 
 export type FloorRow = {

@@ -60,15 +60,44 @@ const opening = z.object({
   opensTo: z.enum(['min', 'max']),
 })
 
-const point = z.object({
-  id: z.uuid(),
+const elementKinds = [
+  'socket',
+  'threePhaseSocket',
+  'lightPoint',
+  'switch',
+  'rj45Socket',
+  'networkWireEnd',
+  'tvSocket',
+  'tvWireEnd',
+  'speaker',
+  'speakerWireEnd',
+  'wireEnd230',
+  'wireEnd400',
+] as const
+
+const axisAnchor = z.object({
   wallId: z.uuid(),
   face: z.enum(['min', 'max']),
-  anchor: z.enum(['from', 'to']),
-  anchorWallId: z.uuid().nullable(),
   offsetCm: z.number().nonnegative(),
+})
+
+const pointPosition = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('wall'),
+    wallId: z.uuid(),
+    face: z.enum(['min', 'max']),
+    anchor: z.enum(['from', 'to']),
+    anchorWallId: z.uuid().nullable(),
+    offsetCm: z.number().nonnegative(),
+  }),
+  z.object({ kind: z.literal('free'), x: axisAnchor, y: axisAnchor }),
+])
+
+const point = z.object({
+  id: z.uuid(),
+  position: pointPosition,
   elements: z
-    .array(z.object({ kind: z.enum(['socket']), quantity: z.number().int().positive() }))
+    .array(z.object({ kind: z.enum(elementKinds), quantity: z.number().int().positive() }))
     .min(1)
     .max(50),
 })
