@@ -19,7 +19,6 @@
   height: var(--dw-control-height-xxs);
   min-height: 0;
   border: 0;
-  color: var(--dw-text-color-dimmed);
 
   & svg {
     width: var(--dw-icon-size-sm);

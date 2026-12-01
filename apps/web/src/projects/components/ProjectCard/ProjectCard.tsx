@@ -53,7 +53,11 @@ export const ProjectCard = ({ project }: Props) => {
               <ActionMenu.Item icon={<IconShare aria-hidden />} onClick={sharing.open}>
                 {t('projects.menu.share')}
               </ActionMenu.Item>
-              <ActionMenu.Item icon={<IconTrash aria-hidden />} onClick={deletion.open}>
+              <ActionMenu.Item
+                tone="danger"
+                icon={<IconTrash aria-hidden />}
+                onClick={deletion.open}
+              >
                 {t('projects.menu.delete')}
               </ActionMenu.Item>
             </ActionMenu>

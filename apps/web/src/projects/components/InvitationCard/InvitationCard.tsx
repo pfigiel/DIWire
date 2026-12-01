@@ -1,3 +1,4 @@
+import { IconX } from '@tabler/icons-react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Heading, Text } from '@diwire/ui-kit'
@@ -47,6 +48,8 @@ export const InvitationCard = ({ project, share }: Props) => {
           <Button
             variant="secondary"
             size="sm"
+            tone="danger"
+            icon={<IconX aria-hidden />}
             loading={answer.isPending && !answer.variables}
             disabled={answer.isPending}
             onClick={() => answer.mutate(false)}

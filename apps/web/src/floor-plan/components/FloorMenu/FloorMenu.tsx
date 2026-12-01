@@ -58,7 +58,7 @@ export const FloorMenu = ({ project, floor }: Props) => {
           {t('floorPlan.floors.add')}
         </SelectMenu.Item>
         {project.floors.length > 1 ? (
-          <SelectMenu.Item icon={<IconTrash aria-hidden />} onClick={deletion.open}>
+          <SelectMenu.Item tone="danger" icon={<IconTrash aria-hidden />} onClick={deletion.open}>
             {t('floorPlan.floors.delete.open')}
           </SelectMenu.Item>
         ) : null}

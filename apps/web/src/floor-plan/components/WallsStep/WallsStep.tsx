@@ -196,7 +196,7 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
                 },
           side: selected.orientation === 'vertical' ? ('right' as const) : ('below' as const),
           content: (
-            <IconButton label={t('floorPlan.walls.delete')} onClick={removeSelected}>
+            <IconButton label={t('floorPlan.walls.delete')} tone="danger" onClick={removeSelected}>
               <IconTrash aria-hidden />
             </IconButton>
           ),

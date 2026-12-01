@@ -23,6 +23,7 @@ export const ElementTile = ({ element, removable, onQuantityChange, onRemove }: 
       {removable ? (
         <IconButton
           label={t('electrical.box.remove', { element: name })}
+          tone="danger"
           className={classes.remove}
           onClick={onRemove}
         >
