@@ -1,3 +1,4 @@
+import { IconDoorExit } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Modal, Text } from '@diwire/ui-kit'
 import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
@@ -20,7 +21,12 @@ export const LeaveModal = () => {
       <div className={classes.root}>
         <Text>{t('floorPlan.save.leave.warning')}</Text>
         <div className={classes.actions}>
-          <Button variant="secondary" onClick={leave}>
+          <Button
+            variant="secondary"
+            tone="danger"
+            icon={<IconDoorExit aria-hidden />}
+            onClick={leave}
+          >
             {t('floorPlan.save.leave.confirm')}
           </Button>
           <Button onClick={stay}>{t('floorPlan.save.leave.cancel')}</Button>

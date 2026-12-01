@@ -1,3 +1,4 @@
+import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Heading, NumberInput } from '@diwire/ui-kit'
 import type { Opening } from '@/projects/api/project-query'
@@ -66,7 +67,13 @@ export const OpeningForm = ({ opening, onChange, onDelete }: Props) => {
           </Button>
         </>
       ) : null}
-      <Button variant="secondary" size="sm" onClick={onDelete}>
+      <Button
+        variant="secondary"
+        size="sm"
+        tone="danger"
+        icon={<IconTrash aria-hidden />}
+        onClick={onDelete}
+      >
         {t('floorPlan.openings.delete')}
       </Button>
     </div>

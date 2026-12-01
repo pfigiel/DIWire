@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react'
+import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -111,7 +111,13 @@ export const PointPanel = ({ point, refused, onChange, onDelete }: Props) => {
         value={point.note ?? ''}
         onChange={(note) => onChange({ note })}
       />
-      <Button variant="secondary" size="sm" onClick={onDelete}>
+      <Button
+        variant="secondary"
+        size="sm"
+        tone="danger"
+        icon={<IconTrash aria-hidden />}
+        onClick={onDelete}
+      >
         {t('electrical.point.delete')}
       </Button>
     </section>

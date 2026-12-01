@@ -1,3 +1,4 @@
+import { IconTrash } from '@tabler/icons-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Modal, Text } from '@diwire/ui-kit'
@@ -33,7 +34,12 @@ export const DeleteProjectModal = ({ project, opened, onClose }: Props) => {
           <Button variant="secondary" onClick={onClose}>
             {t('projects.delete.cancel')}
           </Button>
-          <Button loading={deletion.isPending} onClick={() => deletion.mutate()}>
+          <Button
+            tone="danger"
+            icon={<IconTrash aria-hidden />}
+            loading={deletion.isPending}
+            onClick={() => deletion.mutate()}
+          >
             {t('projects.delete.confirm')}
           </Button>
         </div>
