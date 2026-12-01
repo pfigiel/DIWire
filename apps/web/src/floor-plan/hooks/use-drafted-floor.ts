@@ -6,14 +6,7 @@ import type { Floor, Project } from '@/projects/api/project-query'
 import { useUpdateFloor } from './use-update-floor'
 
 /** How long editing has to pause before the staged changes save on their own. */
-const quietMs = 3_000
-/** The longest staged changes wait while editing never pauses. */
-const longestMs = 30_000
-
-type Timers = {
-  quiet?: number
-  longest?: number
-}
+const quietMs = 30_000
 
 const isEmpty = (changes: FloorChanges) => Object.keys(changes).length === 0
 
@@ -22,21 +15,17 @@ export const useDraftedFloor = (project: Project, saved: Floor): FloorDraft => {
   const [staged, setStaged] = useState<FloorChanges>({})
   // Saves finish after renders the state cannot reach, so they read and write the latest through here.
   const latest = useRef(staged)
-  const timers = useRef<Timers>({})
+  const timer = useRef<number>(undefined)
 
   const keep = (next: FloorChanges) => {
     latest.current = next
     setStaged(next)
   }
 
-  const stopTimers = () => {
-    clearTimeout(timers.current.quiet)
-    clearTimeout(timers.current.longest)
-    timers.current = {}
-  }
+  const stopTimer = () => clearTimeout(timer.current)
 
   const save = async (extra: FloorChanges = {}) => {
-    stopTimers()
+    stopTimer()
 
     const sent = latest.current
     const changes = { ...sent, ...extra }
@@ -57,17 +46,16 @@ export const useDraftedFloor = (project: Project, saved: Floor): FloorDraft => {
 
   const stage = (changes: FloorChanges) => {
     keep({ ...latest.current, ...changes })
-    clearTimeout(timers.current.quiet)
-    timers.current.quiet = window.setTimeout(() => void save(), quietMs)
-    timers.current.longest ??= window.setTimeout(() => void save(), longestMs)
+    stopTimer()
+    timer.current = window.setTimeout(() => void save(), quietMs)
   }
 
   const discard = () => {
-    stopTimers()
+    stopTimer()
     keep({})
   }
 
-  useEffect(() => () => stopTimers(), [])
+  useEffect(() => () => stopTimer(), [])
 
   const blocker = useBlocker({
     shouldBlockFn: async () => !(await save()),
