@@ -100,6 +100,7 @@ const point = z.object({
     .array(z.object({ kind: z.enum(elementKinds), quantity: z.number().int().positive() }))
     .min(1)
     .max(50),
+  note: z.string().max(2000).optional(),
 })
 
 export const floorChangesSchema = z

@@ -55,6 +55,7 @@ type ElectricalPoint = {
       }
     | { kind: 'free'; x: AxisAnchor; y: AxisAnchor }
   elements: { kind: ElementKind; quantity: number }[]
+  note?: string
 }
 
 export type FloorRow = {
