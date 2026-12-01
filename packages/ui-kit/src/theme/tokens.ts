@@ -13,6 +13,8 @@ export const tokens = {
     line: { height: '1.2' },
     letter: { spacing: '-0.02em' },
   },
+  /** A small uppercase label naming a section of a panel. */
+  eyebrow: { letter: { spacing: '0.06em' } },
   accent: {
     color: { default: '#2456d3', hover: '#1a3f9e', muted: '#c9d3ee', subtle: '#e8edfb' },
     contrast: { color: '#ffffff' },

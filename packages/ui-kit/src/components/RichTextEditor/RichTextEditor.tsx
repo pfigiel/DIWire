@@ -1,11 +1,13 @@
 import { RichTextEditor as MantineRichTextEditor } from '@mantine/tiptap'
 import { useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import clsx from 'clsx'
 import { useId } from 'react'
 import classes from './RichTextEditor.module.css'
 
 export type Props = {
   label: string
+  labelClassName?: string
   /** Names each toolbar button for assistive technology and its tooltip. */
   controlLabels: {
     bold: string
@@ -20,7 +22,13 @@ export type Props = {
   onChange: (value: string) => void
 }
 
-export const RichTextEditor = ({ label, controlLabels, value, onChange }: Props) => {
+export const RichTextEditor = ({
+  label,
+  labelClassName,
+  controlLabels,
+  value,
+  onChange,
+}: Props) => {
   const labelId = useId()
   const editor = useEditor({
     extensions: [
@@ -46,7 +54,7 @@ export const RichTextEditor = ({ label, controlLabels, value, onChange }: Props)
 
   return (
     <div className={classes.field}>
-      <span id={labelId} className={classes.label}>
+      <span id={labelId} className={clsx(classes.label, labelClassName)}>
         {label}
       </span>
       <MantineRichTextEditor
