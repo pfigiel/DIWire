@@ -26,6 +26,16 @@ type Opening = {
   opensTo: 'min' | 'max'
 }
 
+type ElectricalPoint = {
+  id: string
+  wallId: string
+  face: 'min' | 'max'
+  anchor: 'from' | 'to'
+  anchorWallId: string | null
+  offsetCm: number
+  elements: { kind: 'socket'; quantity: number }[]
+}
+
 export type FloorRow = {
   id: string
   project_id: string
@@ -45,6 +55,7 @@ export type FloorRow = {
   locks: { a: string; b: string; valueCm: number }[]
   rooms: { name: string; x: number; y: number }[]
   openings: Opening[]
+  points: ElectricalPoint[]
   created_at: string
 }
 
@@ -88,6 +99,7 @@ export type Database = {
             | 'locks'
             | 'rooms'
             | 'openings'
+            | 'points'
           >
         >
         Relationships: [

@@ -59,6 +59,19 @@ const opening = z.object({
   opensTo: z.enum(['min', 'max']),
 })
 
+const point = z.object({
+  id: z.uuid(),
+  wallId: z.uuid(),
+  face: z.enum(['min', 'max']),
+  anchor: z.enum(['from', 'to']),
+  anchorWallId: z.uuid().nullable(),
+  offsetCm: z.number().nonnegative(),
+  elements: z
+    .array(z.object({ kind: z.enum(['socket']), quantity: z.number().int().positive() }))
+    .min(1)
+    .max(50),
+})
+
 export const floorChangesSchema = z
   .object({
     step: z.enum(steps),
@@ -82,5 +95,6 @@ export const floorChangesSchema = z
       .array(z.object({ name: z.string().trim().min(1).max(60), x: z.number(), y: z.number() }))
       .max(500),
     openings: z.array(opening).max(1000),
+    points: z.array(point).max(2000),
   })
   .partial()
