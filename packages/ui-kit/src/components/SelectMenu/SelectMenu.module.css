@@ -62,6 +62,14 @@
   }
 }
 
+.danger {
+  color: var(--dw-danger-color-default);
+
+  &[data-hovered] {
+    background-color: var(--dw-danger-color-subtle);
+  }
+}
+
 .selected {
   font-weight: var(--dw-font-weight-semibold);
 }

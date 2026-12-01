@@ -42,3 +42,11 @@
     height: var(--dw-icon-size-md);
   }
 }
+
+.danger {
+  color: var(--dw-danger-color-default);
+
+  &[data-hovered] {
+    background-color: var(--dw-danger-color-subtle);
+  }
+}

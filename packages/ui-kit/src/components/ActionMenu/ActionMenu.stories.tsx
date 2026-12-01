@@ -11,7 +11,7 @@ const meta = {
         <ActionMenu.Item icon={<IconShare aria-hidden />} onClick={() => undefined}>
           Share
         </ActionMenu.Item>
-        <ActionMenu.Item icon={<IconTrash aria-hidden />} onClick={() => undefined}>
+        <ActionMenu.Item tone="danger" icon={<IconTrash aria-hidden />} onClick={() => undefined}>
           Delete
         </ActionMenu.Item>
       </>

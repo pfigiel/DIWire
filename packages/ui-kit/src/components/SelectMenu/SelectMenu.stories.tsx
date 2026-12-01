@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconPlus, IconStack2 } from '@tabler/icons-react'
+import { IconPlus, IconStack2, IconTrash } from '@tabler/icons-react'
 import { SelectMenu } from './SelectMenu'
 
 const meta = {
@@ -17,6 +17,9 @@ const meta = {
         <SelectMenu.Divider />
         <SelectMenu.Item icon={<IconPlus aria-hidden />} onClick={() => undefined}>
           Add floor
+        </SelectMenu.Item>
+        <SelectMenu.Item tone="danger" icon={<IconTrash aria-hidden />} onClick={() => undefined}>
+          Delete floor
         </SelectMenu.Item>
       </>
     ),

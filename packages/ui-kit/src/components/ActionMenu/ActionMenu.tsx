@@ -1,5 +1,6 @@
 import { ActionIcon, Menu } from '@mantine/core'
 import { IconDots } from '@tabler/icons-react'
+import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import classes from './ActionMenu.module.css'
 
@@ -9,14 +10,18 @@ export type Props = {
   children: ReactNode
 }
 
+/** Danger marks an action that destroys or throws away the user's work. */
+type Tone = 'default' | 'danger'
+
 type ItemProps = {
   icon: ReactNode
+  tone?: Tone
   children: ReactNode
   onClick: () => void
 }
 
-const Item = ({ icon, children, onClick }: ItemProps) => (
-  <Menu.Item leftSection={icon} className={classes.item} onClick={onClick}>
+const Item = ({ icon, tone = 'default', children, onClick }: ItemProps) => (
+  <Menu.Item leftSection={icon} className={clsx(classes.item, classes[tone])} onClick={onClick}>
     {children}
   </Menu.Item>
 )
