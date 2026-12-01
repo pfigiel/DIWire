@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AppShell, Text } from '@diwire/ui-kit'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
 import {
+  clearanceCm,
   distancedPointOf,
   placedPointOf,
   pointAtOf,
@@ -24,6 +25,7 @@ import { regionsOf } from '@/floor-plan/utils/regions-of'
 import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
+import { centimetersLabelOf } from '@/formatting/labels'
 import type { ElectricalPoint, Floor, Outline, Project } from '@/projects/api/project-query'
 import { Palette } from '../Palette'
 import { PointPanel } from '../PointPanel'
@@ -114,10 +116,10 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     } else if (placing) {
       const placed = placedAt(crypto.randomUUID(), at, scale)
 
-      if (placed === undefined) return
+      if (placed === undefined || placed.refusal !== undefined) return
 
-      commit([...points, placed])
-      select(placed.id)
+      commit([...points, placed.point])
+      select(placed.point.id)
     } else {
       select(null)
     }
@@ -164,9 +166,47 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     !placing || pointer === null || pointAtOf(points, walls, pointer.point, pointer.scale)
       ? undefined
       : placedAt('ghost', pointer.point, pointer.scale)
-  const ghostPlace = ghost === undefined ? undefined : pointPlaceOf(ghost, walls)
+  const refusal = ghost?.refusal
+  const ghostPlace =
+    ghost === undefined || refusal !== undefined ? undefined : pointPlaceOf(ghost.point, walls)
   const shownMarksAt = (scale: number) =>
     ghostPlace === undefined ? marksAt(scale) : pointMarksOf(ghostPlace, scale)
+
+  const editingCallout =
+    editing === null
+      ? undefined
+      : {
+          at: editing.at,
+          side: 'over' as const,
+          content: (
+            <InlineField
+              key={`${selectedId}-${editing.side}`}
+              label={t('electrical.point.distance')}
+              initial={editing.label}
+              size={6}
+              onSubmit={submitDistance}
+              onCancel={stopEditing}
+            />
+          ),
+        }
+  // Beside the pointer, so the reason is read where the user is looking before they click.
+  const refusalCallout =
+    refusal === undefined || pointer === null
+      ? undefined
+      : {
+          at: pointer.point,
+          side: 'right' as const,
+          passive: true,
+          content: (
+            <div role="status" className={classes.note}>
+              <Text size="sm">
+                {t(`electrical.refusals.${refusal}`, {
+                  clearance: centimetersLabelOf(clearanceCm),
+                })}
+              </Text>
+            </div>
+          ),
+        }
 
   return (
     <AppShell
@@ -194,24 +234,8 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
       <PlanCanvas
         label={t('electrical.canvas')}
         bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
-        callout={
-          editing === null
-            ? undefined
-            : {
-                at: editing.at,
-                side: 'over',
-                content: (
-                  <InlineField
-                    key={`${selectedId}-${editing.side}`}
-                    label={t('electrical.point.distance')}
-                    initial={editing.label}
-                    size={6}
-                    onSubmit={submitDistance}
-                    onCancel={stopEditing}
-                  />
-                ),
-              }
-        }
+        callout={editingCallout ?? refusalCallout}
+        blocked={refusal !== undefined}
         onClick={pick}
         onHover={placing ? hover : undefined}
       >
@@ -237,7 +261,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
             <PointShapes
               points={points}
               walls={walls}
-              ghost={ghost}
+              ghost={ghost && { point: ghost.point, blocked: refusal !== undefined }}
               selectedId={selectedId}
               scale={scale}
             />

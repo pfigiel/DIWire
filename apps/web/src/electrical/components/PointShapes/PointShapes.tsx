@@ -6,8 +6,8 @@ import classes from './PointShapes.module.css'
 type Props = {
   points: ElectricalPoint[]
   walls: Wall[]
-  /** Where a point would land if the user clicked now. */
-  ghost: ElectricalPoint | undefined
+  /** Where a point would land if the user clicked now, and whether it cannot stay there. */
+  ghost: { point: ElectricalPoint; blocked: boolean } | undefined
   selectedId: string | null
   /** Screen pixels per centimetre, so symbols keep their size at any zoom. */
   scale: number
@@ -16,11 +16,12 @@ type Props = {
 type ShapeProps = {
   point: ElectricalPoint
   walls: Wall[]
-  state: 'selected' | 'ghost' | undefined
+  state: 'selected' | 'ghost' | 'blocked' | undefined
   scale: number
 }
 
 const selectionGapPx = 4
+const slashPx = 8
 
 const Shape = ({ point, walls, state, scale }: ShapeProps) => {
   const place = pointPlaceOf(point, walls)
@@ -37,6 +38,9 @@ const Shape = ({ point, walls, state, scale }: ShapeProps) => {
     >
       <circle className={classes.selection} r={symbolRadiusPx + selectionGapPx} />
       <SocketSymbol />
+      {state === 'blocked' ? (
+        <path className={classes.slash} d={`M${-slashPx} ${slashPx}L${slashPx} ${-slashPx}`} />
+      ) : null}
     </g>
   )
 }
@@ -52,6 +56,13 @@ export const PointShapes = ({ points, walls, ghost, selectedId, scale }: Props) 
         scale={scale}
       />
     ))}
-    {ghost === undefined ? null : <Shape point={ghost} walls={walls} state="ghost" scale={scale} />}
+    {ghost === undefined ? null : (
+      <Shape
+        point={ghost.point}
+        walls={walls}
+        state={ghost.blocked ? 'blocked' : 'ghost'}
+        scale={scale}
+      />
+    )}
   </g>
 )

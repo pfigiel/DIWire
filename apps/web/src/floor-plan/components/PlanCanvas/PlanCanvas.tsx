@@ -13,6 +13,8 @@ type Callout = {
   /** Which way from the point it sits, so it does not cover what it belongs to; or over it, to stand in for what is there. */
   side: 'right' | 'below' | 'over'
   content: ReactNode
+  /** Only tells something, so the pointer passes through it to the sheet rather than leaving it. */
+  passive?: boolean
 }
 
 type Props = {
@@ -23,6 +25,8 @@ type Props = {
   /** The step's tools for working on the sheet, shown above it. */
   toolbar?: ReactNode
   callout?: Callout
+  /** Whether what the pointer aims at cannot be placed there, so the cursor says so. */
+  blocked?: boolean
   /** A press that did not turn into a drag, as a point on the sheet. */
   onClick?: (point: Point, scale: number) => void
   /** Where the pointer rests on the sheet, or null once it has left; a step that listens is placing something, so the cursor aims. */
@@ -35,6 +39,7 @@ export const PlanCanvas = ({
   children,
   toolbar,
   callout,
+  blocked = false,
   onClick,
   onHover,
 }: Props) => {
@@ -51,6 +56,7 @@ export const PlanCanvas = ({
         aria-label={label}
         className={classes.sheet}
         data-aiming={onHover !== undefined || undefined}
+        data-blocked={blocked || undefined}
         {...pointerHandlers}
       >
         {transform === null ? null : (
@@ -68,6 +74,7 @@ export const PlanCanvas = ({
         <div
           className={classes.callout}
           data-side={callout.side}
+          data-passive={callout.passive || undefined}
           style={{
             left: callout.at.x * transform.scale + transform.x,
             top: callout.at.y * transform.scale + transform.y,

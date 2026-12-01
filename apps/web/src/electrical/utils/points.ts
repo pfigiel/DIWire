@@ -2,73 +2,23 @@ import type { Point } from '@/floor-plan/utils/geometry'
 import { lies, openingPlaceOf, runOf, type Segment } from '@/floor-plan/utils/openings'
 import { isDivider, wallRectOf } from '@/floor-plan/utils/walls'
 import type { ElectricalPoint, Opening, Wall } from '@/projects/api/project-query'
+import { epsilon, faceSegmentsOf, segmentAtOf } from './wall-faces'
 
-type Face = ElectricalPoint['face']
 type Side = ElectricalPoint['anchor']
 
 /** How big a point's symbol is drawn, in screen pixels, whatever the zoom. */
 export const symbolRadiusPx = 11
 /**
- * How close a box's centre may come to a corner or to an opening down to the floor: half a cover plate, which
- * is 80 to 85 mm across, since a plate cannot run into the wall beside it.
+ * How close a box's centre may come to a corner or to an opening down to the floor: half a cover
+ * plate, which is 80 to 85 mm across, since a plate cannot run into the wall beside it.
  */
 export const clearanceCm = 4
-
-const epsilon = 0.01
-/** A wall this close to a face stands against it, so the face's corner is there. */
-const touchToleranceCm = 1
 
 const hostOf = (walls: Wall[], id: string) => {
   const wall = walls.find((candidate) => candidate.id === id)
 
   return wall === undefined || isDivider(wall) ? undefined : wall
 }
-
-/**
- * The stretches of one face of a wall between the walls that meet it on that side. A wall joined to
- * the other face does not break this one, so an exterior wall's outer face runs uninterrupted.
- */
-const faceSegmentsOf = (host: Wall, face: Face, walls: Wall[]): Segment[] => {
-  const lying = lies(host)
-  const own = runOf(wallRectOf(host, walls), lying)
-  const level = face === 'min' ? own.across.start : own.across.end
-  const crossings = walls
-    .filter((wall) => wall.orientation !== host.orientation && !isDivider(wall))
-    .map((wall) => ({ id: wall.id, ...runOf(wallRectOf(wall, walls), lying) }))
-    .filter(
-      ({ along, across }) =>
-        (face === 'min'
-          ? across.start < level - epsilon && across.end >= level - touchToleranceCm
-          : across.end > level + epsilon && across.start <= level + touchToleranceCm) &&
-        along.end > own.along.start + epsilon &&
-        along.start < own.along.end - epsilon,
-    )
-    .sort((a, b) => a.along.start - b.along.start)
-
-  const segments: Segment[] = []
-  let start = own.along.start
-  let fromWallId: string | null = null
-
-  for (const { id, along } of crossings) {
-    if (along.start > start + epsilon) {
-      segments.push({ start, end: along.start, fromWallId, toWallId: id })
-    }
-
-    if (along.end > start) {
-      start = along.end
-      fromWallId = id
-    }
-  }
-
-  if (own.along.end > start + epsilon) {
-    segments.push({ start, end: own.along.end, fromWallId, toWallId: null })
-  }
-
-  return segments
-}
-
-const segmentAtOf = (segments: Segment[], along: number) =>
-  segments.find(({ start, end }) => along >= start - epsilon && along <= end + epsilon)
 
 const cornerOf = ({ anchor, anchorWallId }: ElectricalPoint, host: Wall, walls: Wall[]) => {
   const wall = anchorWallId === null ? host : walls.find(({ id }) => id === anchorWallId)
@@ -160,23 +110,40 @@ const distanceToWallOf = (wall: Wall, walls: Wall[], { x, y }: Point) => {
   return Math.hypot(dx, dy)
 }
 
-/** Whether a box centred at a spot along its stretch of face has room for its cover plate there. */
-const roomyAt = (host: Wall, segment: Segment, along: number, walls: Wall[], openings: Opening[]) =>
-  along >= segment.start + clearanceCm - epsilon &&
-  along <= segment.end - clearanceCm + epsilon &&
-  openings.every((opening) => {
+/** Why a socket cannot go where it was aimed: too short a stretch of wall, or an opening to the floor. */
+type Refusal = 'tight' | Opening['kind']
+
+/** What keeps a box centred at a spot on its stretch of face from room for its cover plate, if anything. */
+const refusalAt = (
+  host: Wall,
+  segment: Segment,
+  along: number,
+  walls: Wall[],
+  openings: Opening[],
+): Refusal | undefined => {
+  if (
+    along < segment.start + clearanceCm - epsilon ||
+    along > segment.end - clearanceCm + epsilon
+  ) {
+    return 'tight'
+  }
+
+  const blocker = openings.find((opening) => {
     // A window leaves wall below its sill, where a socket often goes; a door, or a window down to the
     // floor, leaves none.
     const reachesFloor = opening.kind !== 'window' || (opening.sillCm ?? 0) <= 0
-    const blocks = opening.wallId === host.id && reachesFloor
-    const place = blocks ? openingPlaceOf(opening, walls) : undefined
+    const place =
+      opening.wallId === host.id && reachesFloor ? openingPlaceOf(opening, walls) : undefined
 
     return (
-      place === undefined ||
-      along <= place.span.start - clearanceCm + epsilon ||
-      along >= place.span.end + clearanceCm - epsilon
+      place !== undefined &&
+      along > place.span.start - clearanceCm + epsilon &&
+      along < place.span.end + clearanceCm - epsilon
     )
   })
+
+  return blocker?.kind
+}
 
 type Placement = {
   id: string
@@ -190,7 +157,7 @@ type Placement = {
 
 /**
  * A new socket on the wall face nearest a point, measured from the closer corner and kept clear of
- * them, or nothing where no face is in reach or the spot is at or beside a door or a window down to the floor.
+ * them, with why it cannot stay there if it cannot; nothing where no face is in reach.
  */
 export const placedPointOf = ({
   id,
@@ -198,7 +165,7 @@ export const placedPointOf = ({
   reach,
   walls,
   openings,
-}: Placement): ElectricalPoint | undefined => {
+}: Placement): { point: ElectricalPoint; refusal: Refusal | undefined } | undefined => {
   const [host] = walls
     .filter((wall) => !isDivider(wall))
     .map((wall) => ({ wall, distance: distanceToWallOf(wall, walls, at) }))
@@ -218,19 +185,19 @@ export const placedPointOf = ({
   const side = along - segment.start <= segment.end - along ? 'from' : 'to'
   const length = segment.end - segment.start
   // Whole centimetres from the corner, as a plan gives them, pulled in where the pointer comes closer
-  // to a corner than a cover plate allows.
-  const offsetCm = Math.min(
-    Math.max(
-      Math.round(side === 'from' ? along - segment.start : segment.end - along),
-      clearanceCm,
-    ),
-    length - clearanceCm,
-  )
+  // to a corner than a cover plate allows; a stretch too short for a plate holds it at its middle.
+  const offsetCm =
+    length < 2 * clearanceCm
+      ? length / 2
+      : Math.min(
+          Math.max(
+            Math.round(side === 'from' ? along - segment.start : segment.end - along),
+            clearanceCm,
+          ),
+          length - clearanceCm,
+        )
   const centre = side === 'from' ? segment.start + offsetCm : segment.end - offsetCm
-
-  if (!roomyAt(host, segment, centre, walls, openings)) return undefined
-
-  return anchoredOf(
+  const point = anchoredOf(
     {
       id,
       wallId: host.id,
@@ -244,12 +211,10 @@ export const placedPointOf = ({
     segment,
     side,
   )
+
+  return { point, refusal: refusalAt(host, segment, centre, walls, openings) }
 }
 
-/**
- * The point measured from the corner on one side instead, that distance away; nothing where that
- * leaves no room for its cover plate by a corner, a door or a window down to the floor.
- */
 export const distancedPointOf = (
   point: ElectricalPoint,
   side: Side,
@@ -264,9 +229,9 @@ export const distancedPointOf = (
   const { host, segment } = place
   const along = side === 'from' ? segment.start + distanceCm : segment.end - distanceCm
 
-  return !roomyAt(host, segment, along, walls, openings)
-    ? undefined
-    : anchoredOf(point, along, segment, side)
+  return refusalAt(host, segment, along, walls, openings) === undefined
+    ? anchoredOf(point, along, segment, side)
+    : undefined
 }
 
 /** The points that still have a wall face to sit on; walls change under them. */

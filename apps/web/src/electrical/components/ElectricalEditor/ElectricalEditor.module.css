@@ -14,3 +14,8 @@
 .inert {
   pointer-events: none;
 }
+
+.note {
+  max-width: var(--dw-layout-width-xs);
+  padding: var(--dw-spacing-xs) var(--dw-spacing-sm);
+}

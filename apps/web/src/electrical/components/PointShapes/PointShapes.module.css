@@ -5,6 +5,18 @@
     opacity: 0.5;
     pointer-events: none;
   }
+
+  &[data-state='blocked'] {
+    --symbol-color: var(--dw-text-color-dimmed);
+
+    pointer-events: none;
+  }
+}
+
+.slash {
+  stroke: var(--dw-warning-line-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .selection {

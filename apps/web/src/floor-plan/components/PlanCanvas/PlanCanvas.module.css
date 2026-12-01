@@ -16,6 +16,10 @@
     cursor: crosshair;
   }
 
+  &[data-blocked] {
+    cursor: not-allowed;
+  }
+
   &:active {
     cursor: grabbing;
   }
@@ -59,6 +63,10 @@
 
   &[data-side='over'] {
     translate: -50% -50%;
+  }
+
+  &[data-passive] {
+    pointer-events: none;
   }
 }
 
