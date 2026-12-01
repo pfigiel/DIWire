@@ -5,10 +5,13 @@ import classes from './Button.module.css'
 
 type Variant = 'primary' | 'secondary'
 type Size = 'sm' | 'md'
+/** Danger marks an action that destroys or throws away the user's work. */
+type Tone = 'default' | 'danger'
 
 export type Props = {
   variant?: Variant
   size?: Size
+  tone?: Tone
   icon?: ReactNode
   disabled?: boolean
   loading?: boolean
@@ -20,6 +23,7 @@ export type Props = {
 export const Button = ({
   variant = 'primary',
   size = 'md',
+  tone = 'default',
   icon,
   disabled,
   loading,
@@ -31,7 +35,8 @@ export const Button = ({
     leftSection={icon}
     disabled={disabled}
     loading={loading}
-    className={clsx(classes.root, classes[variant], classes[size], className)}
+    className={clsx(classes.root, classes[variant], classes[size], classes[tone], className)}
+    classNames={{ section: classes.section }}
     onClick={onClick}
   >
     {children}

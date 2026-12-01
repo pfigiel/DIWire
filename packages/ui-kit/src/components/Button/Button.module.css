@@ -58,3 +58,34 @@
     color: var(--dw-text-color-dimmed);
   }
 }
+
+.section svg {
+  width: var(--dw-icon-size-md);
+  height: var(--dw-icon-size-md);
+}
+
+.primary.danger {
+  --loader-color: var(--dw-danger-contrast-color);
+
+  background-color: var(--dw-danger-color-default);
+  color: var(--dw-danger-contrast-color);
+
+  &:hover {
+    background-color: var(--dw-danger-color-hover);
+  }
+
+  &[data-disabled] {
+    background-color: var(--dw-danger-color-muted);
+    color: var(--dw-danger-contrast-color);
+  }
+}
+
+.secondary.danger {
+  --loader-color: var(--dw-danger-color-default);
+
+  color: var(--dw-danger-color-default);
+
+  &:hover {
+    background-color: var(--dw-danger-color-subtle);
+  }
+}

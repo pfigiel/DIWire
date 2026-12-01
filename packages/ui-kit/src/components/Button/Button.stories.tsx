@@ -19,3 +19,9 @@ export const Small: Story = { args: { variant: 'secondary', size: 'sm' } }
 export const Disabled: Story = { args: { disabled: true } }
 
 export const Loading: Story = { args: { loading: true } }
+
+export const Danger: Story = { args: { tone: 'danger', children: 'Delete' } }
+
+export const SecondaryDanger: Story = {
+  args: { variant: 'secondary', size: 'sm', tone: 'danger', children: 'Delete' },
+}

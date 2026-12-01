@@ -17,6 +17,11 @@ export const tokens = {
     color: { default: '#2456d3', hover: '#1a3f9e', muted: '#c9d3ee', subtle: '#e8edfb' },
     contrast: { color: '#ffffff' },
   },
+  /** An action that destroys or throws away the user's work. */
+  danger: {
+    color: { default: '#c92a2a', hover: '#a51d1d', muted: '#f0c5c5', subtle: '#fdeded' },
+    contrast: { color: '#ffffff' },
+  },
   success: { color: '#1f7a4d', contrast: { color: '#ffffff' } },
   /** Something in the way of what the user just tried. */
   warning: { color: '#9a3412', line: { color: '#c2410c' }, background: { color: '#fff1e8' } },
