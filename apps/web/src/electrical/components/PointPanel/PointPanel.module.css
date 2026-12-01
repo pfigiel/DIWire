@@ -1,20 +1,11 @@
 .root {
   display: grid;
+  gap: var(--dw-spacing-lg);
 }
 
-/* A hairline between sections, so each reads as its own part of the point. */
 .section {
   display: grid;
   gap: var(--dw-spacing-sm);
-  padding-block: var(--dw-spacing-lg);
-
-  &:first-child {
-    padding-top: 0;
-  }
-
-  & + & {
-    border-top: 1px solid var(--dw-border-color);
-  }
 }
 
 .label {
