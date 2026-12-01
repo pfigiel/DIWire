@@ -2,9 +2,16 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppShell, Text } from '@diwire/ui-kit'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
-import { placedPointOf, pointAtOf, pointPlaceOf, standingPointsOf } from '@/electrical/utils/points'
+import {
+  distancedPointOf,
+  placedPointOf,
+  pointAtOf,
+  pointPlaceOf,
+  standingPointsOf,
+} from '@/electrical/utils/points'
 import { EditorHeader } from '@/floor-plan/components/EditorHeader'
 import { FloorMenu } from '@/floor-plan/components/FloorMenu'
+import { InlineField } from '@/floor-plan/components/InlineField'
 import { OpeningShapes } from '@/floor-plan/components/OpeningShapes'
 import { PlanCanvas } from '@/floor-plan/components/PlanCanvas'
 import { RoomLabels } from '@/floor-plan/components/RoomLabels'
@@ -14,6 +21,8 @@ import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { regionsOf } from '@/floor-plan/utils/regions-of'
+import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
+import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
 import type { ElectricalPoint, Floor, Outline, Project } from '@/projects/api/project-query'
 import { Palette } from '../Palette'
@@ -27,6 +36,13 @@ type Props = {
   outline: Outline
 }
 
+/** The distance to a corner being typed on the plan: which side's, and the label it stands in for. */
+type Editing = {
+  side: ElectricalPoint['anchor']
+  at: Point
+  label: string
+}
+
 /** How far from a wall the pointer may be and still place a point on it. */
 const reachPx = 24
 
@@ -38,15 +54,22 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
   const [placing, setPlacing] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const [refused, setRefused] = useState(false)
 
   const rooms = useMemo(
     () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
     [t, walls, outline, floor.rooms],
   )
   const selected = points.find(({ id }) => id === selectedId)
+  const selectedPlace = selected === undefined ? undefined : pointPlaceOf(selected, walls)
+
+  const marksAt = (scale: number) =>
+    selected === undefined || selectedPlace === undefined ? [] : pointMarksOf(selectedPlace, scale)
 
   const commit = (next: ElectricalPoint[]) => {
     setPoints(next)
+    setRefused(false)
     update.mutate({ points: next })
   }
 
@@ -55,25 +78,65 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
 
   const togglePlacing = () => {
     setPlacing(!placing)
+    setSelectedId(null)
     setPointer(null)
+    setEditing(null)
+    setRefused(false)
+  }
+
+  const select = (id: string | null) => {
+    setSelectedId(id)
+    setPlacing(false)
+    setPointer(null)
+    setEditing(null)
+    setRefused(false)
   }
 
   const removeSelected = () => {
     if (selectedId === null) return
 
     commit(points.filter(({ id }) => id !== selectedId))
-    setSelectedId(null)
+    select(null)
   }
 
-  // A point is selected; while placing, a spot by a wall takes a new one; anything else clears the selection.
+  // A distance label of the selected point starts typing; a point is selected; while placing, a spot
+  // by a wall takes a new one, selected, and a miss keeps placing.
   const pick = (at: Point, scale: number) => {
+    const mark = marksAt(scale).find(({ mark: { labelAt }, label }) =>
+      hits(at, labelAt, labelSizeOf(label, false), scale),
+    )
     const hit = pointAtOf(points, walls, at, scale)
-    const placed =
-      hit === undefined && placing ? placedAt(crypto.randomUUID(), at, scale) : undefined
 
-    if (placed !== undefined) commit([...points, placed])
+    if (mark !== undefined) {
+      setEditing({ side: mark.side, at: mark.mark.labelAt, label: mark.label })
+    } else if (hit !== undefined) {
+      select(hit.id)
+    } else if (placing) {
+      const placed = placedAt(crypto.randomUUID(), at, scale)
 
-    setSelectedId(hit?.id ?? placed?.id ?? null)
+      if (placed === undefined) return
+
+      commit([...points, placed])
+      select(placed.id)
+    } else {
+      select(null)
+    }
+  }
+
+  const stopEditing = () => setEditing(null)
+
+  // A distance that would take the point off its stretch of wall or into an opening is refused, not trimmed.
+  const submitDistance = (text: string) => {
+    const distanceCm = typedLengthOf(text)
+    const moved =
+      selected === undefined || editing === null || !(distanceCm >= 0)
+        ? undefined
+        : distancedPointOf(selected, editing.side, distanceCm, walls, openings)
+
+    if (moved === undefined) setRefused(true)
+    else commit(points.map((other) => (other.id === moved.id ? moved : other)))
+
+    stopEditing()
   }
 
   const hover = (at: Point | null, scale: number) =>
@@ -83,8 +146,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     const deletes = event.key === 'Delete' || event.key === 'Backspace'
 
     if (event.key === 'Escape') {
-      setSelectedId(null)
-      setPlacing(false)
+      select(null)
     } else if (deletes && !typesInto(event.target)) {
       removeSelected()
     }
@@ -102,8 +164,9 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     !placing || pointer === null || pointAtOf(points, walls, pointer.point, pointer.scale)
       ? undefined
       : placedAt('ghost', pointer.point, pointer.scale)
-  const measured = ghost ?? selected
-  const measuredPlace = measured === undefined ? undefined : pointPlaceOf(measured, walls)
+  const ghostPlace = ghost === undefined ? undefined : pointPlaceOf(ghost, walls)
+  const shownMarksAt = (scale: number) =>
+    ghostPlace === undefined ? marksAt(scale) : pointMarksOf(ghostPlace, scale)
 
   return (
     <AppShell
@@ -123,12 +186,32 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
       aside={{
         opened: selected !== undefined,
         content:
-          selected === undefined ? null : <PointPanel point={selected} onDelete={removeSelected} />,
+          selected === undefined ? null : (
+            <PointPanel point={selected} refused={refused} onDelete={removeSelected} />
+          ),
       }}
     >
       <PlanCanvas
         label={t('electrical.canvas')}
         bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
+        callout={
+          editing === null
+            ? undefined
+            : {
+                at: editing.at,
+                side: 'over',
+                content: (
+                  <InlineField
+                    key={`${selectedId}-${editing.side}`}
+                    label={t('electrical.point.distance')}
+                    initial={editing.label}
+                    size={6}
+                    onSubmit={submitDistance}
+                    onCancel={stopEditing}
+                  />
+                ),
+              }
+        }
         onClick={pick}
         onHover={placing ? hover : undefined}
       >
@@ -158,11 +241,9 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
               selectedId={selectedId}
               scale={scale}
             />
-            {measuredPlace === undefined
-              ? null
-              : pointMarksOf(measuredPlace, scale).map(({ side, mark, label }) => (
-                  <SpanMark key={side} mark={mark} label={label} state="unverified" scale={scale} />
-                ))}
+            {shownMarksAt(scale).map(({ side, mark, label }) => (
+              <SpanMark key={side} mark={mark} label={label} state="unverified" scale={scale} />
+            ))}
           </>
         )}
       </PlanCanvas>

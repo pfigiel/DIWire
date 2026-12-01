@@ -8,8 +8,11 @@ type Side = ElectricalPoint['anchor']
 
 /** How big a point's symbol is drawn, in screen pixels, whatever the zoom. */
 export const symbolRadiusPx = 11
-/** The symbol stands this far off its wall face, so it reads as set into it rather than over it. */
-const standoffPx = 2
+/**
+ * How close a box's centre may come to a corner or to a door or a window: half a cover plate, which
+ * is 80 to 85 mm across, since a plate cannot run into the wall beside it.
+ */
+export const clearanceCm = 4
 
 const epsilon = 0.01
 /** A wall this close to a face stands against it, so the face's corner is there. */
@@ -128,7 +131,7 @@ export type PointPlace = NonNullable<ReturnType<typeof pointPlaceOf>>
 
 /** Where the point's symbol is centred on the sheet at this zoom: just off its face, in the room. */
 export const symbolCenterOf = ({ host, along, level, outwards }: PointPlace, scale: number) => {
-  const across = level + (outwards * (symbolRadiusPx + standoffPx)) / scale
+  const across = level + (outwards * symbolRadiusPx) / scale
 
   return lies(host) ? { x: along, y: across } : { x: across, y: along }
 }
@@ -157,6 +160,20 @@ const distanceToWallOf = (wall: Wall, walls: Wall[], { x, y }: Point) => {
   return Math.hypot(dx, dy)
 }
 
+/** Whether a box centred at a spot along its stretch of face has room for its cover plate there. */
+const roomyAt = (host: Wall, segment: Segment, along: number, walls: Wall[], openings: Opening[]) =>
+  along >= segment.start + clearanceCm - epsilon &&
+  along <= segment.end - clearanceCm + epsilon &&
+  openings.every((opening) => {
+    const place = opening.wallId === host.id ? openingPlaceOf(opening, walls) : undefined
+
+    return (
+      place === undefined ||
+      along <= place.span.start - clearanceCm + epsilon ||
+      along >= place.span.end + clearanceCm - epsilon
+    )
+  })
+
 type Placement = {
   id: string
   /** Where the pointer is on the sheet. */
@@ -168,8 +185,8 @@ type Placement = {
 }
 
 /**
- * A new socket on the wall face nearest a point, measured from the closer corner, or nothing where
- * no face is in reach or the spot is a door or a window.
+ * A new socket on the wall face nearest a point, measured from the closer corner and kept clear of
+ * them, or nothing where no face is in reach or the spot is at or beside a door or a window.
  */
 export const placedPointOf = ({
   id,
@@ -191,16 +208,25 @@ export const placedPointOf = ({
   const along = lying ? at.x : at.y
   const face = (lying ? at.y : at.x) < host.center ? 'min' : 'max'
   const segment = segmentAtOf(faceSegmentsOf(host, face, walls), along)
-  const inOpening = openings.some((opening) => {
-    const place = opening.wallId === host.id ? openingPlaceOf(opening, walls) : undefined
 
-    return place !== undefined && along > place.span.start && along < place.span.end
-  })
-
-  if (segment === undefined || inOpening) return undefined
+  if (segment === undefined) return undefined
 
   const side = along - segment.start <= segment.end - along ? 'from' : 'to'
-  const measured = anchoredOf(
+  const length = segment.end - segment.start
+  // Whole centimetres from the corner, as a plan gives them, pulled in where the pointer comes closer
+  // to a corner than a cover plate allows.
+  const offsetCm = Math.min(
+    Math.max(
+      Math.round(side === 'from' ? along - segment.start : segment.end - along),
+      clearanceCm,
+    ),
+    length - clearanceCm,
+  )
+  const centre = side === 'from' ? segment.start + offsetCm : segment.end - offsetCm
+
+  if (!roomyAt(host, segment, centre, walls, openings)) return undefined
+
+  return anchoredOf(
     {
       id,
       wallId: host.id,
@@ -210,13 +236,33 @@ export const placedPointOf = ({
       offsetCm: 0,
       elements: [{ kind: 'socket', quantity: 1 }],
     },
-    along,
+    centre,
     segment,
     side,
   )
+}
 
-  // Whole centimetres, as a plan gives them; rounding down keeps the point on its stretch of face.
-  return { ...measured, offsetCm: Math.floor(measured.offsetCm) }
+/**
+ * The point measured from the corner on one side instead, that distance away; nothing where that
+ * leaves no room for its cover plate by a corner, a door or a window.
+ */
+export const distancedPointOf = (
+  point: ElectricalPoint,
+  side: Side,
+  distanceCm: number,
+  walls: Wall[],
+  openings: Opening[],
+): ElectricalPoint | undefined => {
+  const place = pointPlaceOf(point, walls)
+
+  if (place === undefined) return undefined
+
+  const { host, segment } = place
+  const along = side === 'from' ? segment.start + distanceCm : segment.end - distanceCm
+
+  return !roomyAt(host, segment, along, walls, openings)
+    ? undefined
+    : anchoredOf(point, along, segment, side)
 }
 
 /** The points that still have a wall face to sit on; walls change under them. */
