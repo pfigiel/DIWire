@@ -4,19 +4,26 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { SelectMenu, useDisclosure } from '@diwire/ui-kit'
 import { addFloor } from '@/floor-plan/api/add-floor'
-import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
-import { projectQuery } from '@/projects/api/project-query'
+import { projectQuery, type Floor, type Project } from '@/projects/api/project-query'
 import { projectsQuery } from '@/projects/api/projects-query'
 import { floorNameOf } from '@/projects/utils/floor-name-of'
 import { DeleteFloorModal } from '../DeleteFloorModal'
 
-export const FloorMenu = () => {
+type Props = {
+  project: Project
+  floor: Floor
+}
+
+export const FloorMenu = ({ project, floor }: Props) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { project, floor } = useFloorEditor()
   const [deletionOpened, deletion] = useDisclosure(false)
 
+  // Another floor opens in the module on screen; a new one has no plan yet, so it starts in the floor plan.
   const open = (floorId: string) =>
+    navigate({ to: '.', params: (current) => ({ ...current, floorId }) })
+
+  const openNew = (floorId: string) =>
     navigate({
       to: '/projects/$projectId/floors/$floorId',
       params: { projectId: project.id, floorId },
@@ -30,7 +37,7 @@ export const FloorMenu = () => {
         (current) => current && { ...current, floors: [...current.floors, added] },
       )
       void client.invalidateQueries({ queryKey: projectsQuery.queryKey, exact: true })
-      await open(added.id)
+      await openNew(added.id)
     },
   })
 
@@ -56,7 +63,12 @@ export const FloorMenu = () => {
           </SelectMenu.Item>
         ) : null}
       </SelectMenu>
-      <DeleteFloorModal opened={deletionOpened} onClose={deletion.close} />
+      <DeleteFloorModal
+        opened={deletionOpened}
+        project={project}
+        floor={floor}
+        onClose={deletion.close}
+      />
     </>
   )
 }

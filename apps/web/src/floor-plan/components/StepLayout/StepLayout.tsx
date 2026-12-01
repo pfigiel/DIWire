@@ -47,10 +47,10 @@ export const StepLayout = ({ controls, action, failed = false, children }: Props
 
   return (
     <AppShell
-      header={<EditorHeader projectName={project.name} />}
+      header={<EditorHeader project={project} floor={floor} module="floorPlan" />}
       sidebar={
         <>
-          <FloorMenu />
+          <FloorMenu project={project} floor={floor} />
           <hr className={classes.divider} />
           <StepList label={t('floorPlan.steps.label')} steps={entries} onSelect={select}>
             {controls}

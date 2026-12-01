@@ -50,8 +50,8 @@ const reachPx = 6
 
 export const OpeningsStep = ({ plan, crop, outline }: Props) => {
   const { t } = useTranslation()
-  const { floor } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const { walls } = floor
   const [openings, setOpenings] = useState(() => standingOpeningsOf(floor.openings, walls))
   const [tool, setTool] = useState<Tool>('door')

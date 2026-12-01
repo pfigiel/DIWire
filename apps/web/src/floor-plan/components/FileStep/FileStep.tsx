@@ -28,8 +28,8 @@ const accepted = ['application/pdf', 'image/jpeg', 'image/png']
 
 export const FileStep = () => {
   const { t } = useTranslation()
-  const { floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor, selectStep } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const storedPlan = floor.plan
   const storedUrl = usePlanImageUrl(storedPlan?.imagePath)
   const [replacing, setReplacing] = useState(storedPlan === null)

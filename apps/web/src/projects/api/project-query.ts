@@ -82,6 +82,28 @@ export type Opening = {
   opensTo: 'min' | 'max'
 }
 
+/** One kind of fitting in a point, and how many of it the box holds. */
+type PointElement = {
+  kind: 'socket'
+  quantity: number
+}
+
+/**
+ * A place on a wall where electrical fittings go: one box, holding any mix of them. It is measured as
+ * an opening is, from a corner of its wall, but to its centre and along one face of the wall.
+ */
+export type ElectricalPoint = {
+  id: string
+  wallId: string
+  /** The face of the wall the box is set into: the one nearer the outline's start across the wall, or the far one. */
+  face: 'min' | 'max'
+  anchor: 'from' | 'to'
+  /** The crossing wall whose face is the corner; null when it is the wall's own end. */
+  anchorWallId: string | null
+  offsetCm: number
+  elements: PointElement[]
+}
+
 export type Floor = {
   id: string
   position: number
@@ -96,6 +118,7 @@ export type Floor = {
   locks: Lock[]
   rooms: RoomName[]
   openings: Opening[]
+  points: ElectricalPoint[]
 }
 
 export type Project = {

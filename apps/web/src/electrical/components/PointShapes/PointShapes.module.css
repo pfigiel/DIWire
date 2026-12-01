@@ -1,0 +1,22 @@
+.root {
+  cursor: pointer;
+
+  &[data-state='ghost'] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.selection {
+  @mixin transition;
+
+  fill: none;
+  stroke: var(--dw-accent-color-default);
+  stroke-width: 2;
+  opacity: 0;
+  transition-property: opacity;
+
+  [data-state='selected'] > & {
+    opacity: 1;
+  }
+}

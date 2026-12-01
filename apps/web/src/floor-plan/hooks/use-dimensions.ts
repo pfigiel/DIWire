@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { standingPointsOf } from '@/electrical/utils/points'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import type { Dimension } from '@/floor-plan/utils/dimensions-of'
 import { standingOpeningsOf } from '@/floor-plan/utils/openings'
@@ -51,8 +52,8 @@ const startOf = (walls: Wall[], locks: Lock[], outline: Outline) => {
 }
 
 export const useDimensions = (outline: Outline) => {
-  const { floor } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const [{ walls, locks }, setPlan] = useState(() => startOf(floor.walls, floor.locks, outline))
   const [names, setNames] = useState(floor.rooms)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
@@ -67,7 +68,12 @@ export const useDimensions = (outline: Outline) => {
 
   const saveStart = useEffectEvent(() => {
     if (moved(floor.walls, walls) || locks.length !== floor.locks.length) {
-      update.mutate({ walls, locks, openings: standingOpeningsOf(floor.openings, walls) })
+      update.mutate({
+        walls,
+        locks,
+        openings: standingOpeningsOf(floor.openings, walls),
+        points: standingPointsOf(floor.points, walls),
+      })
     }
   })
 
@@ -147,6 +153,7 @@ export const useDimensions = (outline: Outline) => {
       locks: next,
       rooms: settled,
       openings: standingOpeningsOf(floor.openings, solved),
+      points: standingPointsOf(floor.points, solved),
     })
   }
 

@@ -32,8 +32,8 @@ const initialInset = 0.1
 
 export const CropStep = ({ plan }: Props) => {
   const { t } = useTranslation()
-  const { floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor, selectStep } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const imageUrl = usePlanImageUrl(plan.imagePath)
   const [rotation, setRotation] = useState(floor.rotationDeg)
   const [crop, setCrop] = useState(

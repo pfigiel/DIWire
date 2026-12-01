@@ -2,20 +2,20 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Modal, Text } from '@diwire/ui-kit'
 import { deleteFloor } from '@/floor-plan/api/delete-floor'
-import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
-import { projectQuery } from '@/projects/api/project-query'
+import { projectQuery, type Floor, type Project } from '@/projects/api/project-query'
 import { projectsQuery } from '@/projects/api/projects-query'
 import { floorNameOf } from '@/projects/utils/floor-name-of'
 import classes from './DeleteFloorModal.module.css'
 
 type Props = {
   opened: boolean
+  project: Project
+  floor: Floor
   onClose: () => void
 }
 
-export const DeleteFloorModal = ({ opened, onClose }: Props) => {
+export const DeleteFloorModal = ({ opened, project, floor, onClose }: Props) => {
   const { t } = useTranslation()
-  const { project, floor } = useFloorEditor()
 
   const deletion = useMutation({
     mutationFn: () => deleteFloor(project.id, floor),

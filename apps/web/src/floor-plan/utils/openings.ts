@@ -28,7 +28,7 @@ const defaults = {
 export const lies = ({ orientation }: Wall) => orientation === 'horizontal'
 
 /** A rectangle as a run along a wall's direction and a band across it. */
-const runOf = ({ x, y, width, height }: Rect, lying: boolean) =>
+export const runOf = ({ x, y, width, height }: Rect, lying: boolean) =>
   lying
     ? { along: { start: x, end: x + width }, across: { start: y, end: y + height } }
     : { along: { start: y, end: y + height }, across: { start: x, end: x + width } }

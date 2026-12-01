@@ -36,8 +36,8 @@ const roomLabelHeightPx = 24
 
 export const DimensionsStep = ({ outline }: Props) => {
   const { t } = useTranslation()
-  const { floor, selectStep } = useFloorEditor()
-  const advance = useUpdateFloor()
+  const { project, floor, selectStep } = useFloorEditor()
+  const advance = useUpdateFloor(project.id, floor.id)
   const plan = useDimensions(outline)
   const [editing, setEditing] = useState<Editing>(null)
   const rooms = namedRoomsOf(t, plan.regions, plan.names)

@@ -1,0 +1,9 @@
+.body {
+  fill: var(--dw-surface-1-background-color);
+  stroke: var(--dw-electrical-sockets-color);
+  stroke-width: 2.5;
+}
+
+.pin {
+  fill: var(--dw-electrical-sockets-color);
+}

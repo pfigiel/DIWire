@@ -13,7 +13,8 @@ import { Route as AuthenticatedRouteImport } from './../routes/_authenticated'
 import { Route as LoginRouteImport } from './../routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './../routes/_authenticated/index'
 import { Route as AuthenticatedProjectsProjectIdIndexRouteImport } from './../routes/_authenticated/projects.$projectId.index'
-import { Route as AuthenticatedProjectsProjectIdFloorsFloorIdRouteImport } from './../routes/_authenticated/projects.$projectId.floors.$floorId'
+import { Route as AuthenticatedProjectsProjectIdFloorsFloorIdIndexRouteImport } from './../routes/_authenticated/projects.$projectId.floors.$floorId.index'
+import { Route as AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRouteImport } from './../routes/_authenticated/projects.$projectId.floors.$floorId.electrical'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -35,10 +36,16 @@ const AuthenticatedProjectsProjectIdIndexRoute =
     path: '/projects/$projectId/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedProjectsProjectIdFloorsFloorIdRoute =
-  AuthenticatedProjectsProjectIdFloorsFloorIdRouteImport.update({
-    id: '/projects/$projectId/floors/$floorId',
-    path: '/projects/$projectId/floors/$floorId',
+const AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute =
+  AuthenticatedProjectsProjectIdFloorsFloorIdIndexRouteImport.update({
+    id: '/projects/$projectId/floors/$floorId/',
+    path: '/projects/$projectId/floors/$floorId/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute =
+  AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRouteImport.update({
+    id: '/projects/$projectId/floors/$floorId/electrical',
+    path: '/projects/$projectId/floors/$floorId/electrical',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 
@@ -46,13 +53,15 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/projects/$projectId/': typeof AuthenticatedProjectsProjectIdIndexRoute
-  '/projects/$projectId/floors/$floorId': typeof AuthenticatedProjectsProjectIdFloorsFloorIdRoute
+  '/projects/$projectId/floors/$floorId/electrical': typeof AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute
+  '/projects/$projectId/floors/$floorId/': typeof AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/': typeof AuthenticatedIndexRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdIndexRoute
-  '/projects/$projectId/floors/$floorId': typeof AuthenticatedProjectsProjectIdFloorsFloorIdRoute
+  '/projects/$projectId/floors/$floorId/electrical': typeof AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute
+  '/projects/$projectId/floors/$floorId': typeof AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,7 +69,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/projects/$projectId/': typeof AuthenticatedProjectsProjectIdIndexRoute
-  '/_authenticated/projects/$projectId/floors/$floorId': typeof AuthenticatedProjectsProjectIdFloorsFloorIdRoute
+  '/_authenticated/projects/$projectId/floors/$floorId/electrical': typeof AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute
+  '/_authenticated/projects/$projectId/floors/$floorId/': typeof AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -68,12 +78,14 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/projects/$projectId/'
-    | '/projects/$projectId/floors/$floorId'
+    | '/projects/$projectId/floors/$floorId/electrical'
+    | '/projects/$projectId/floors/$floorId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/'
     | '/projects/$projectId'
+    | '/projects/$projectId/floors/$floorId/electrical'
     | '/projects/$projectId/floors/$floorId'
   id:
     | '__root__'
@@ -81,7 +93,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/_authenticated/'
     | '/_authenticated/projects/$projectId/'
-    | '/_authenticated/projects/$projectId/floors/$floorId'
+    | '/_authenticated/projects/$projectId/floors/$floorId/electrical'
+    | '/_authenticated/projects/$projectId/floors/$floorId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,11 +132,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsProjectIdIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/projects/$projectId/floors/$floorId': {
-      id: '/_authenticated/projects/$projectId/floors/$floorId'
+    '/_authenticated/projects/$projectId/floors/$floorId/': {
+      id: '/_authenticated/projects/$projectId/floors/$floorId/'
       path: '/projects/$projectId/floors/$floorId'
-      fullPath: '/projects/$projectId/floors/$floorId'
-      preLoaderRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdRouteImport
+      fullPath: '/projects/$projectId/floors/$floorId/'
+      preLoaderRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/projects/$projectId/floors/$floorId/electrical': {
+      id: '/_authenticated/projects/$projectId/floors/$floorId/electrical'
+      path: '/projects/$projectId/floors/$floorId/electrical'
+      fullPath: '/projects/$projectId/floors/$floorId/electrical'
+      preLoaderRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
@@ -132,15 +152,18 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedProjectsProjectIdIndexRoute: typeof AuthenticatedProjectsProjectIdIndexRoute
-  AuthenticatedProjectsProjectIdFloorsFloorIdRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdRoute
+  AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute
+  AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute: typeof AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedProjectsProjectIdIndexRoute:
     AuthenticatedProjectsProjectIdIndexRoute,
-  AuthenticatedProjectsProjectIdFloorsFloorIdRoute:
-    AuthenticatedProjectsProjectIdFloorsFloorIdRoute,
+  AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute:
+    AuthenticatedProjectsProjectIdFloorsFloorIdElectricalRoute,
+  AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute:
+    AuthenticatedProjectsProjectIdFloorsFloorIdIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

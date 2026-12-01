@@ -1,0 +1,18 @@
+{
+  "canvas": "Rzut kondygnacji z punktami elektrycznymi",
+  "palette": {
+    "label": "Elementy do postawienia",
+    "hint": "Wybierz element, a potem kliknij przy ścianie na rzucie.",
+    "groups": {
+      "sockets": "Gniazda"
+    }
+  },
+  "elements": {
+    "socket": "Gniazdo"
+  },
+  "point": {
+    "label": "Wybrany punkt",
+    "delete": "Usuń punkt"
+  },
+  "failed": "Nie udało się zapisać. Spróbuj ponownie."
+}

@@ -25,8 +25,8 @@ const labelOf = (centimeters: number | null) =>
 
 export const ScaleStep = ({ plan, crop }: Props) => {
   const { t } = useTranslation()
-  const { floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor, selectStep } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const [width, setWidth] = useState(floor.outline?.widthCm ?? null)
   const [height, setHeight] = useState(floor.outline?.heightCm ?? null)
 

@@ -2,6 +2,7 @@ import { IconPencil, IconPointer, IconTrash } from '@tabler/icons-react'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton, SegmentedControl, Switch, Text } from '@diwire/ui-kit'
+import { carriedPointsOf } from '@/electrical/utils/points'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
@@ -45,10 +46,11 @@ const defaultCustomThicknessCm = 20
 
 export const WallsStep = ({ plan, crop, outline }: Props) => {
   const { t } = useTranslation()
-  const { floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor()
+  const { project, floor, selectStep } = useFloorEditor()
+  const update = useUpdateFloor(project.id, floor.id)
   const [walls, setWalls] = useState(floor.walls)
   const [openings, setOpenings] = useState(floor.openings)
+  const [points, setPoints] = useState(floor.points)
   const [tool, setTool] = useState<Tool>('draw')
   const [kind, setKind] = useState<WallKind>('exterior')
   const [customThicknessCm, setCustomThicknessCm] = useState(defaultCustomThicknessCm)
@@ -72,11 +74,13 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
 
   const commit = (next: Wall[]) => {
     const carried = carriedOpeningsOf(openings, walls, next)
+    const carriedPoints = carriedPointsOf(points, walls, next)
 
     setWalls(next)
     setOpenings(carried)
+    setPoints(carriedPoints)
     // A verified dimension names wall faces, and says nothing reliable once those walls change.
-    update.mutate({ walls: next, locks: [], openings: carried })
+    update.mutate({ walls: next, locks: [], openings: carried, points: carriedPoints })
   }
 
   const retype = (id: string, toKind: WallKind, thicknessCm: number) =>
