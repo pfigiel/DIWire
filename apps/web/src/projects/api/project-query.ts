@@ -3,6 +3,9 @@ import { fetchApi } from '@/auth/api/fetch-api'
 
 export type Step = 'file' | 'crop' | 'scale' | 'walls' | 'dimensions' | 'openings'
 
+/** How far a floor's plan has got: the furthest step reached, or done once past the last one. */
+export type Progress = Step | 'done'
+
 export type Rect = {
   x: number
   y: number
@@ -108,7 +111,7 @@ export type Floor = {
   id: string
   position: number
   /** The furthest step the floor has reached, not the one on screen. */
-  step: Step
+  step: Progress
   plan: Plan | null
   rotationDeg: number
   /** In image pixels, in the rotated image's space with the origin at the image's centre. */

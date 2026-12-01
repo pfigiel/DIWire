@@ -1,4 +1,4 @@
-export type Step = 'file' | 'crop' | 'scale' | 'walls' | 'dimensions' | 'openings'
+export type Step = 'file' | 'crop' | 'scale' | 'walls' | 'dimensions' | 'openings' | 'done'
 
 type WallEnd = { wallId: string } | { position: number }
 

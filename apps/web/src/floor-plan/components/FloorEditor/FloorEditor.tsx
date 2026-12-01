@@ -32,7 +32,9 @@ const stepScreenOf = (floor: Floor, activeStep: Step) => {
 }
 
 export const FloorEditor = ({ project, floor }: Props) => {
-  const [activeStep, setActiveStep] = useState<Step>(floor.step)
+  const [activeStep, setActiveStep] = useState<Step>(
+    floor.step === 'done' ? 'openings' : floor.step,
+  )
 
   return (
     <FloorEditorContext value={{ project, floor, activeStep, selectStep: setActiveStep }}>

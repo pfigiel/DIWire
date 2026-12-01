@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AppShell, StepList, Text, type StepListStep } from '@diwire/ui-kit'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { stepSummaryOf } from '@/floor-plan/utils/step-summary-of'
-import { steps } from '@/floor-plan/utils/steps'
+import { progress, steps } from '@/floor-plan/utils/steps'
 import { EditorHeader } from '../EditorHeader'
 import { FloorMenu } from '../FloorMenu'
 import classes from './StepLayout.module.css'
@@ -30,7 +30,7 @@ export const StepLayout = ({ controls, action, failed = false, children }: Props
   const { t } = useTranslation()
   const { project, floor, activeStep, selectStep } = useFloorEditor()
   const active = steps.indexOf(activeStep)
-  const reached = steps.indexOf(floor.step)
+  const reached = progress.indexOf(floor.step)
 
   const entries = steps.map((step, index) => ({
     key: step,

@@ -8,6 +8,7 @@ const steps = [
   'walls',
   'dimensions',
   'openings',
+  'done',
 ] as const satisfies readonly Step[]
 
 const size = z.number().positive()

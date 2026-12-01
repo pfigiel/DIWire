@@ -1,4 +1,4 @@
-import type { Floor, Step } from '@/projects/api/project-query'
+import type { Floor, Progress, Step } from '@/projects/api/project-query'
 
 export const steps = [
   'file',
@@ -9,8 +9,10 @@ export const steps = [
   'openings',
 ] as const satisfies Step[]
 
-export const furthestStepOf = (first: Step, second: Step) =>
-  steps.indexOf(first) > steps.indexOf(second) ? first : second
+export const progress = [...steps, 'done'] as const satisfies Progress[]
 
-/** Whether the floor's plan is through its last step, so its walls are measured and can carry fittings. */
-export const isPlanned = ({ step }: Pick<Floor, 'step'>) => step === steps.at(-1)
+export const furthestStepOf = (first: Progress, second: Progress) =>
+  progress.indexOf(first) > progress.indexOf(second) ? first : second
+
+/** Whether the floor's plan is finished, so its walls are measured and can carry fittings. */
+export const isPlanned = ({ step }: Pick<Floor, 'step'>) => step === 'done'

@@ -1,7 +1,7 @@
-import { IconCarGarage, IconDoor, IconPointer, IconWindow } from '@tabler/icons-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SegmentedControl, Switch, Text } from '@diwire/ui-kit'
+import { Button, Switch, Text } from '@diwire/ui-kit'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
@@ -24,6 +24,7 @@ import type { Opening, Outline, Plan, Rect } from '@/projects/api/project-query'
 import { InlineField } from '../InlineField'
 import { OpeningForm } from '../OpeningForm'
 import { OpeningShapes } from '../OpeningShapes'
+import { OpeningToolPicker, type OpeningTool } from '../OpeningToolPicker'
 import { PlanCanvas } from '../PlanCanvas'
 import { PlanUnderlay } from '../PlanUnderlay'
 import { RoomLabels } from '../RoomLabels'
@@ -37,8 +38,6 @@ type Props = {
   outline: Outline
 }
 
-type Tool = 'select' | Opening['kind']
-
 /** The distance to a corner being typed on the plan: which side's, and the label it stands in for. */
 type Editing = {
   side: Opening['anchor']
@@ -51,10 +50,11 @@ const reachPx = 6
 export const OpeningsStep = ({ plan, crop, outline }: Props) => {
   const { t } = useTranslation()
   const { project, floor } = useFloorEditor()
+  const navigate = useNavigate()
   const update = useUpdateFloor(project.id, floor.id)
   const { walls } = floor
   const [openings, setOpenings] = useState(() => standingOpeningsOf(floor.openings, walls))
-  const [tool, setTool] = useState<Tool>('door')
+  const [tool, setTool] = useState<OpeningTool>('door')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [refused, setRefused] = useState(false)
@@ -86,7 +86,7 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
     setRefused(false)
   }
 
-  const selectTool = (next: Tool) => {
+  const selectTool = (next: OpeningTool) => {
     setTool(next)
     select(null)
   }
@@ -171,6 +171,14 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
     stopEditing()
   }
 
+  const openElectrical = () =>
+    void navigate({
+      to: '/projects/$projectId/floors/$floorId/electrical',
+      params: { projectId: project.id, floorId: floor.id },
+    })
+
+  const finish = () => update.mutate({ step: 'done' }, { onSuccess: openElectrical })
+
   const ghost =
     tool === 'select' ||
     pointer === null ||
@@ -210,40 +218,17 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
           ) : null}
         </>
       }
+      action={
+        <Button loading={update.isPending && update.variables.step !== undefined} onClick={finish}>
+          {t('floorPlan.openings.advance')}
+        </Button>
+      }
       failed={update.isError}
     >
       <PlanCanvas
         label={t('floorPlan.openings.canvas')}
         bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
-        toolbar={
-          <SegmentedControl
-            label={t('floorPlan.openings.tools.label')}
-            value={tool}
-            options={[
-              {
-                value: 'select',
-                label: t('floorPlan.openings.tools.select'),
-                icon: <IconPointer aria-hidden />,
-              },
-              {
-                value: 'door',
-                label: t('floorPlan.openings.tools.door'),
-                icon: <IconDoor aria-hidden />,
-              },
-              {
-                value: 'window',
-                label: t('floorPlan.openings.tools.window'),
-                icon: <IconWindow aria-hidden />,
-              },
-              {
-                value: 'garage',
-                label: t('floorPlan.openings.tools.garage'),
-                icon: <IconCarGarage aria-hidden />,
-              },
-            ]}
-            onChange={selectTool}
-          />
-        }
+        toolbar={<OpeningToolPicker value={tool} onChange={selectTool} />}
         callout={
           editing === null
             ? undefined

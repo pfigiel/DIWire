@@ -23,7 +23,8 @@
     "scale": "Skala",
     "walls": "Ściany",
     "dimensions": "Wymiary",
-    "openings": "Drzwi i okna"
+    "openings": "Drzwi i okna",
+    "done": "Rzut gotowy"
   },
   "underlay": "Rzut pod spodem",
   "failed": "Nie udało się zapisać. Spróbuj ponownie.",
@@ -140,6 +141,7 @@
     "delete": "Usuń",
     "distance": "Odległość od narożnika w centymetrach",
     "refused": "To się tu nie mieści. Drzwi, okna i bramy muszą leżeć w całości między narożnikami ściany i nie mogą na siebie nachodzić, a skrzydło drzwi nie może być szersze niż drzwi z ościeżnicą.",
-    "canvas": "Rzut z drzwiami i oknami"
+    "canvas": "Rzut z drzwiami i oknami",
+    "advance": "Dalej: planowanie elektryki"
   }
 }
