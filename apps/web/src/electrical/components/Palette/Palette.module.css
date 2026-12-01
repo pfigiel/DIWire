@@ -4,17 +4,27 @@
 }
 
 .group {
+  display: grid;
+  gap: var(--dw-spacing-xs);
+  margin-top: var(--dw-spacing-sm);
+}
+
+.heading {
   display: flex;
   gap: var(--dw-spacing-sm);
   align-items: center;
-  margin-top: var(--dw-spacing-sm);
 }
 
 .swatch {
   width: var(--dw-icon-size-sm);
   height: var(--dw-icon-size-sm);
   border-radius: var(--dw-radius-full);
-  background-color: var(--dw-electrical-sockets-color);
+}
+
+@each $group in sockets, lights, switches, network, tv, audio, wires {
+  .swatch[data-group='$(group)'] {
+    background-color: var(--dw-electrical-$(group)-color);
+  }
 }
 
 .icon {

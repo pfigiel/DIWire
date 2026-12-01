@@ -1,0 +1,34 @@
+@each $group in sockets, lights, switches, network, tv, audio, wires {
+  .root[data-group='$(group)'] {
+    --element-color: var(--dw-electrical-$(group)-color);
+  }
+}
+
+/* --symbol-color is set by a holder drawing the symbol somewhere it cannot stay. */
+.body {
+  fill: var(--dw-surface-1-background-color);
+  stroke: var(--symbol-color, var(--element-color));
+  stroke-width: 3.5;
+}
+
+.outer {
+  fill: none;
+  stroke: var(--symbol-color, var(--element-color));
+  stroke-width: 2;
+}
+
+.fill {
+  fill: var(--symbol-color, var(--element-color));
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--symbol-color, var(--element-color));
+  stroke-width: 3.5;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--symbol-color, var(--element-color));
+  stroke-width: 3;
+}

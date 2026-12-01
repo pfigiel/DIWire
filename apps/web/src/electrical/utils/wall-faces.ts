@@ -1,6 +1,6 @@
 import { lies, runOf, type Segment } from '@/floor-plan/utils/openings'
 import { isDivider, wallRectOf } from '@/floor-plan/utils/walls'
-import type { ElectricalPoint, Wall } from '@/projects/api/project-query'
+import type { Wall, WallPosition } from '@/projects/api/project-query'
 
 /** Below this, two positions along a wall are the same one. */
 export const epsilon = 0.01
@@ -13,7 +13,7 @@ const touchToleranceCm = 1
  */
 export const faceSegmentsOf = (
   host: Wall,
-  face: ElectricalPoint['face'],
+  face: WallPosition['face'],
   walls: Wall[],
 ): Segment[] => {
   const lying = lies(host)

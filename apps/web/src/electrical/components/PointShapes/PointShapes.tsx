@@ -1,6 +1,6 @@
-import { pointPlaceOf, symbolCenterOf, symbolRadiusPx } from '@/electrical/utils/points'
+import { symbolCenterOf, symbolRadiusPx } from '@/electrical/utils/points'
 import type { ElectricalPoint, Wall } from '@/projects/api/project-query'
-import { SocketSymbol } from '../SocketSymbol'
+import { ElementSymbol } from '../ElementSymbol'
 import classes from './PointShapes.module.css'
 
 type Props = {
@@ -24,11 +24,12 @@ const selectionGapPx = 4
 const slashPx = 8
 
 const Shape = ({ point, walls, state, scale }: ShapeProps) => {
-  const place = pointPlaceOf(point, walls)
+  const center = symbolCenterOf(point, walls, scale)
+  const [element] = point.elements
 
-  if (place === undefined) return null
+  if (center === undefined || element === undefined) return null
 
-  const { x, y } = symbolCenterOf(place, scale)
+  const { x, y } = center
 
   return (
     <g
@@ -37,7 +38,7 @@ const Shape = ({ point, walls, state, scale }: ShapeProps) => {
       transform={`translate(${x} ${y}) scale(${1 / scale})`}
     >
       <circle className={classes.selection} r={symbolRadiusPx + selectionGapPx} />
-      <SocketSymbol />
+      <ElementSymbol kind={element.kind} />
       {state === 'blocked' ? (
         <path className={classes.slash} d={`M${-slashPx} ${slashPx}L${slashPx} ${-slashPx}`} />
       ) : null}

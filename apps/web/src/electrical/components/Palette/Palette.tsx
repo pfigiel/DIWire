@@ -1,18 +1,24 @@
 import { useTranslation } from 'react-i18next'
-import { Heading, OptionButton, Text } from '@diwire/ui-kit'
+import { Heading, OptionButton, Switch, Text } from '@diwire/ui-kit'
+import { elementGroups } from '@/electrical/utils/elements'
 import { symbolRadiusPx } from '@/electrical/utils/points'
-import { SocketSymbol } from '../SocketSymbol'
+import type { ElementKind } from '@/projects/api/project-query'
+import { ElementSymbol } from '../ElementSymbol'
 import classes from './Palette.module.css'
 
 type Props = {
-  /** Whether a click on the plan places a socket. */
-  placing: boolean
-  onTogglePlacing: () => void
+  /** What a click on the plan places, if anything. */
+  tool: ElementKind | null
+  /** Whether a placed point goes onto the nearest wall face. */
+  snap: boolean
+  onSelectTool: (kind: ElementKind) => void
+  onSnapChange: (snap: boolean) => void
 }
 
-const iconBox = symbolRadiusPx + 1
+/** Room for a 400 V fitting's outer ring. */
+const iconBox = symbolRadiusPx + 3
 
-export const Palette = ({ placing, onTogglePlacing }: Props) => {
+export const Palette = ({ tool, snap, onSelectTool, onSnapChange }: Props) => {
   const { t } = useTranslation()
 
   return (
@@ -20,25 +26,33 @@ export const Palette = ({ placing, onTogglePlacing }: Props) => {
       <Text size="sm" tone="dimmed">
         {t('electrical.palette.hint')}
       </Text>
-      <Heading order={2} size="sm" className={classes.group}>
-        <span aria-hidden className={classes.swatch} />
-        {t('electrical.palette.groups.sockets')}
-      </Heading>
-      <OptionButton
-        selected={placing}
-        icon={
-          <svg
-            aria-hidden
-            className={classes.icon}
-            viewBox={`${-iconBox} ${-iconBox} ${2 * iconBox} ${2 * iconBox}`}
-          >
-            <SocketSymbol />
-          </svg>
-        }
-        onClick={onTogglePlacing}
-      >
-        {t('electrical.elements.socket')}
-      </OptionButton>
+      <Switch label={t('electrical.palette.snap')} checked={snap} onChange={onSnapChange} />
+      {elementGroups.map(({ group, kinds }) => (
+        <div key={group} className={classes.group}>
+          <Heading order={2} size="sm" className={classes.heading}>
+            <span aria-hidden className={classes.swatch} data-group={group} />
+            {t(`electrical.palette.groups.${group}`)}
+          </Heading>
+          {kinds.map((kind) => (
+            <OptionButton
+              key={kind}
+              selected={tool === kind}
+              icon={
+                <svg
+                  aria-hidden
+                  className={classes.icon}
+                  viewBox={`${-iconBox} ${-iconBox} ${2 * iconBox} ${2 * iconBox}`}
+                >
+                  <ElementSymbol kind={kind} />
+                </svg>
+              }
+              onClick={() => onSelectTool(kind)}
+            >
+              {t(`electrical.elements.${kind}`)}
+            </OptionButton>
+          ))}
+        </div>
+      ))}
     </section>
   )
 }

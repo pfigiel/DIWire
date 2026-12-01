@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Heading, Text } from '@diwire/ui-kit'
-import { clearanceCm } from '@/electrical/utils/points'
+import { clearanceCm } from '@/electrical/utils/wall-positions'
 import { centimetersLabelOf } from '@/formatting/labels'
 import type { ElectricalPoint } from '@/projects/api/project-query'
 import classes from './PointPanel.module.css'

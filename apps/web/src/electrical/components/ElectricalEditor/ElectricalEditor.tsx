@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { AppShell, Text } from '@diwire/ui-kit'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
 import {
-  clearanceCm,
   distancedPointOf,
   placedPointOf,
   pointAtOf,
-  pointPlaceOf,
   standingPointsOf,
+  type MarkSide,
 } from '@/electrical/utils/points'
+import { clearanceCm } from '@/electrical/utils/wall-positions'
 import { EditorHeader } from '@/floor-plan/components/EditorHeader'
 import { FloorMenu } from '@/floor-plan/components/FloorMenu'
 import { InlineField } from '@/floor-plan/components/InlineField'
@@ -26,7 +26,13 @@ import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
 import { centimetersLabelOf } from '@/formatting/labels'
-import type { ElectricalPoint, Floor, Outline, Project } from '@/projects/api/project-query'
+import type {
+  ElectricalPoint,
+  ElementKind,
+  Floor,
+  Outline,
+  Project,
+} from '@/projects/api/project-query'
 import { Palette } from '../Palette'
 import { PointPanel } from '../PointPanel'
 import { PointShapes } from '../PointShapes'
@@ -38,9 +44,9 @@ type Props = {
   outline: Outline
 }
 
-/** The distance to a corner being typed on the plan: which side's, and the label it stands in for. */
+/** The distance being typed on the plan: which side's, and the label it stands in for. */
 type Editing = {
-  side: ElectricalPoint['anchor']
+  side: MarkSide
   at: Point
   label: string
 }
@@ -53,7 +59,8 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
   const update = useUpdateFloor(project.id, floor.id)
   const { walls, openings } = floor
   const [points, setPoints] = useState(() => standingPointsOf(floor.points, walls))
-  const [placing, setPlacing] = useState(false)
+  const [tool, setTool] = useState<ElementKind | null>(null)
+  const [snap, setSnap] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
@@ -64,10 +71,9 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     [t, walls, outline, floor.rooms],
   )
   const selected = points.find(({ id }) => id === selectedId)
-  const selectedPlace = selected === undefined ? undefined : pointPlaceOf(selected, walls)
 
   const marksAt = (scale: number) =>
-    selected === undefined || selectedPlace === undefined ? [] : pointMarksOf(selectedPlace, scale)
+    selected === undefined ? [] : pointMarksOf(selected, walls, scale)
 
   const commit = (next: ElectricalPoint[]) => {
     setPoints(next)
@@ -75,11 +81,11 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
     update.mutate({ points: next })
   }
 
-  const placedAt = (id: string, at: Point, scale: number) =>
-    placedPointOf({ id, at, reach: reachPx / scale, walls, openings })
+  const placedAt = (kind: ElementKind, id: string, at: Point, scale: number) =>
+    placedPointOf({ id, kind, snap, at, reach: reachPx / scale, walls, openings, outline })
 
-  const togglePlacing = () => {
-    setPlacing(!placing)
+  const selectTool = (kind: ElementKind) => {
+    setTool(tool === kind ? null : kind)
     setSelectedId(null)
     setPointer(null)
     setEditing(null)
@@ -88,7 +94,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
 
   const select = (id: string | null) => {
     setSelectedId(id)
-    setPlacing(false)
+    setTool(null)
     setPointer(null)
     setEditing(null)
     setRefused(false)
@@ -102,7 +108,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
   }
 
   // A distance label of the selected point starts typing; a point is selected; while placing, a spot
-  // by a wall takes a new one, selected, and a miss keeps placing.
+  // that takes the tool's element gets a new one, selected, and any other keeps placing.
   const pick = (at: Point, scale: number) => {
     const mark = marksAt(scale).find(({ mark: { labelAt }, label }) =>
       hits(at, labelAt, labelSizeOf(label, false), scale),
@@ -113,8 +119,8 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
       setEditing({ side: mark.side, at: mark.mark.labelAt, label: mark.label })
     } else if (hit !== undefined) {
       select(hit.id)
-    } else if (placing) {
-      const placed = placedAt(crypto.randomUUID(), at, scale)
+    } else if (tool !== null) {
+      const placed = placedAt(tool, crypto.randomUUID(), at, scale)
 
       if (placed === undefined || placed.refusal !== undefined) return
 
@@ -127,7 +133,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
 
   const stopEditing = () => setEditing(null)
 
-  // A distance that would take the point off its stretch of wall or into an opening is refused, not trimmed.
+  // A distance the point cannot be moved to is refused, not trimmed.
   const submitDistance = (text: string) => {
     const distanceCm = typedLengthOf(text)
     const moved =
@@ -163,14 +169,14 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
   }, [])
 
   const ghost =
-    !placing || pointer === null || pointAtOf(points, walls, pointer.point, pointer.scale)
+    tool === null || pointer === null || pointAtOf(points, walls, pointer.point, pointer.scale)
       ? undefined
-      : placedAt('ghost', pointer.point, pointer.scale)
+      : placedAt(tool, 'ghost', pointer.point, pointer.scale)
   const refusal = ghost?.refusal
-  const ghostPlace =
-    ghost === undefined || refusal !== undefined ? undefined : pointPlaceOf(ghost.point, walls)
   const shownMarksAt = (scale: number) =>
-    ghostPlace === undefined ? marksAt(scale) : pointMarksOf(ghostPlace, scale)
+    ghost === undefined || refusal !== undefined
+      ? marksAt(scale)
+      : pointMarksOf(ghost.point, walls, scale)
 
   const editingCallout =
     editing === null
@@ -215,7 +221,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
         <>
           <FloorMenu project={project} floor={floor} />
           <hr className={classes.divider} />
-          <Palette placing={placing} onTogglePlacing={togglePlacing} />
+          <Palette tool={tool} snap={snap} onSelectTool={selectTool} onSnapChange={setSnap} />
           {update.isError ? (
             <div role="alert" className={classes.footer}>
               <Text size="sm">{t('electrical.failed')}</Text>
@@ -237,7 +243,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
         callout={editingCallout ?? refusalCallout}
         blocked={refusal !== undefined}
         onClick={pick}
-        onHover={placing ? hover : undefined}
+        onHover={tool === null ? undefined : hover}
       >
         {({ scale }) => (
           <>

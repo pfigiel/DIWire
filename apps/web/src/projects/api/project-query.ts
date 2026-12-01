@@ -85,18 +85,32 @@ export type Opening = {
   opensTo: 'min' | 'max'
 }
 
+export type ElementKind =
+  | 'socket'
+  | 'threePhaseSocket'
+  | 'lightPoint'
+  | 'switch'
+  | 'rj45Socket'
+  | 'networkWireEnd'
+  | 'tvSocket'
+  | 'tvWireEnd'
+  | 'speaker'
+  | 'speakerWireEnd'
+  | 'wireEnd230'
+  | 'wireEnd400'
+
 /** One kind of fitting in a point, and how many of it the box holds. */
 type PointElement = {
-  kind: 'socket'
+  kind: ElementKind
   quantity: number
 }
 
 /**
- * A place on a wall where electrical fittings go: one box, holding any mix of them. It is measured as
- * an opening is, from a corner of its wall, but to its centre and along one face of the wall.
+ * A point set into a wall face. It is measured as an opening is, from a corner of its wall, but to
+ * its centre and along one face of the wall.
  */
-export type ElectricalPoint = {
-  id: string
+export type WallPosition = {
+  kind: 'wall'
   wallId: string
   /** The face of the wall the box is set into: the one nearer the outline's start across the wall, or the far one. */
   face: 'min' | 'max'
@@ -104,6 +118,26 @@ export type ElectricalPoint = {
   /** The crossing wall whose face is the corner; null when it is the wall's own end. */
   anchorWallId: string | null
   offsetCm: number
+}
+
+/** A point's place on one axis: this far from a face of a wall, the face being that wall's lower or upper edge on the axis. */
+export type AxisAnchor = {
+  wallId: string
+  face: 'min' | 'max'
+  offsetCm: number
+}
+
+/** A point anywhere in a room, such as a ceiling light, measured on each axis from a wall face beside it. */
+export type FreePosition = {
+  kind: 'free'
+  x: AxisAnchor
+  y: AxisAnchor
+}
+
+/** A place where electrical fittings go: one box, holding any mix of them. */
+export type ElectricalPoint = {
+  id: string
+  position: WallPosition | FreePosition
   elements: PointElement[]
 }
 
