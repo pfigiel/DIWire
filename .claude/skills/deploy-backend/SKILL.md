@@ -42,6 +42,10 @@ pnpm -s db:push --remote=jyxqaaeaqxwtiagvaord --dry-run
 ```
 
 - Nothing pending → skip step 4.
+- Every file in `supabase/migrations/` must have a unique version prefix:
+  `ls supabase/migrations | cut -d_ -f1 | sort | uniq -d` must print nothing. Two migrations written
+  in parallel can share a timestamp; production then refuses the second one. Renumber the unapplied
+  one past the latest version (and commit that) before going on.
 - Read each pending file in `supabase/migrations/`. If one destroys or rewrites existing data
   (`drop table`/`drop column`, `delete`, `truncate`, an `update` of existing rows, a type change
   that casts data), **stop**: show the user the statements and get an explicit yes first. Additive
@@ -53,7 +57,10 @@ pnpm -s db:push --remote=jyxqaaeaqxwtiagvaord --dry-run
 pnpm -s db:push --remote=jyxqaaeaqxwtiagvaord --yes
 ```
 
-The function must never run against a schema it does not know, so this comes first.
+The function must never run against a schema it does not know, so this comes first. Run it as its
+own command and read its result before step 5 — never chain it into the function deploy through a
+pipe that swallows its exit code. If it reports an error, stop: the migration rolled back, and
+deploying the function now would leave it reading data in a shape it does not expect.
 
 ## 5. Deploy the function
 
