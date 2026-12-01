@@ -26,7 +26,9 @@ const stepScreenOf = (floor: Floor, activeStep: Step) => {
     return <WallsStep plan={floor.plan} crop={floor.crop} outline={floor.outline} />
   }
 
-  if (activeStep === 'dimensions') return <DimensionsStep outline={floor.outline} />
+  if (activeStep === 'dimensions') {
+    return <DimensionsStep plan={floor.plan} crop={floor.crop} outline={floor.outline} />
+  }
 
   return <OpeningsStep plan={floor.plan} crop={floor.crop} outline={floor.outline} />
 }

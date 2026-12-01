@@ -1,7 +1,7 @@
 import { IconLock } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Progress, Text } from '@diwire/ui-kit'
+import { Button, Progress, Switch, Text } from '@diwire/ui-kit'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { useDimensions } from '@/floor-plan/hooks/use-dimensions'
 import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
@@ -13,9 +13,10 @@ import { hits, labelSizeOf, spanMarkOf } from '@/floor-plan/utils/span-mark-of'
 import { furthestStepOf } from '@/floor-plan/utils/steps'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { spanLabelOf } from '@/formatting/labels'
-import type { Outline } from '@/projects/api/project-query'
+import type { Outline, Plan, Rect } from '@/projects/api/project-query'
 import { InlineField } from '../InlineField'
 import { PlanCanvas } from '../PlanCanvas'
+import { PlanUnderlay } from '../PlanUnderlay'
 import { RoomLabels } from '../RoomLabels'
 import { SpanMark } from '../SpanMark'
 import { StepLayout } from '../StepLayout'
@@ -23,6 +24,8 @@ import { WallShapes } from '../WallShapes'
 import classes from './DimensionsStep.module.css'
 
 type Props = {
+  plan: Plan
+  crop: Rect
   outline: Outline
 }
 
@@ -34,12 +37,13 @@ const outlineOffsetPx = 36
 const characterPx = 8
 const roomLabelHeightPx = 24
 
-export const DimensionsStep = ({ outline }: Props) => {
+export const DimensionsStep = ({ plan: sheet, crop, outline }: Props) => {
   const { t } = useTranslation()
   const { project, floor, selectStep } = useFloorEditor()
   const advance = useUpdateFloor(project.id, floor.id)
   const plan = useDimensions(outline)
   const [editing, setEditing] = useState<Editing>(null)
+  const [underlayShown, setUnderlayShown] = useState(true)
   const rooms = namedRoomsOf(t, plan.regions, plan.names)
   const verified = plan.unique.filter((dimension) => plan.lockOf(dimension) !== undefined).length
   const nextUnverified = plan.unique.find((dimension) => plan.lockOf(dimension) === undefined)
@@ -150,6 +154,11 @@ export const DimensionsStep = ({ outline }: Props) => {
               {t('floorPlan.dimensions.unverified')}
             </li>
           </ul>
+          <Switch
+            label={t('floorPlan.underlay')}
+            checked={underlayShown}
+            onChange={setUnderlayShown}
+          />
           {plan.refusal === null ? null : (
             <div role="alert">
               <Text size="sm">{refusalText}</Text>
@@ -201,6 +210,7 @@ export const DimensionsStep = ({ outline }: Props) => {
           return (
             <>
               <rect className={classes.paper} width={outline.widthCm} height={outline.heightCm} />
+              <PlanUnderlay plan={sheet} crop={crop} outline={outline} shown={underlayShown} />
               <WallShapes
                 walls={plan.walls}
                 draft={null}
