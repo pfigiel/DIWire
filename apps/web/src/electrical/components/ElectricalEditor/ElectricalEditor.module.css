@@ -4,8 +4,3 @@
   border: 0;
   border-top: 1px solid var(--dw-border-color);
 }
-
-/* Doors and windows are only drawn here; they cannot be picked, so the pointer passes through them. */
-.inert {
-  pointer-events: none;
-}

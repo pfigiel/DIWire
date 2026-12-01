@@ -141,6 +141,8 @@ export type ElectricalPoint = {
   elements: PointElement[]
   /** Missing on points stored before notes existed. */
   note?: string
+  /** The light points this point's switch turns on; missing on points stored before links existed. */
+  controls?: string[]
 }
 
 export type Floor = {

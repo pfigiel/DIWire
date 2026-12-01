@@ -12,22 +12,44 @@ import {
   useDisclosure,
 } from '@diwire/ui-kit'
 import { elementGroups, elementsWithOf, type ElementGroup } from '@/electrical/utils/elements'
+import { holds } from '@/electrical/utils/switch-links'
 import { clearanceCm } from '@/electrical/utils/wall-positions'
+import type { Region } from '@/floor-plan/utils/regions-of'
 import { centimetersLabelOf } from '@/formatting/labels'
-import type { ElectricalPoint, ElementKind } from '@/projects/api/project-query'
+import type { ElectricalPoint, ElementKind, Wall } from '@/projects/api/project-query'
 import { ElementIcon } from '../ElementIcon'
 import { ElementTile } from '../ElementTile'
+import { SwitchControls } from '../SwitchControls'
 import classes from './PointPanel.module.css'
 
 type Props = {
   point: ElectricalPoint
   /** Whether the last position typed for the point was turned down. */
   refused: boolean
+  /** Every point on the floor, for the lights a switch can be linked to. */
+  points: ElectricalPoint[]
+  rooms: { region: Region; name: string }[]
+  walls: Wall[]
+  /** Whether the point's switch is having its lights picked on the plan. */
+  linking: boolean
   onChange: (changes: Partial<ElectricalPoint>) => void
+  onLinkingChange: (linking: boolean) => void
+  onUnlink: (lightId: string) => void
   onDelete: () => void
 }
 
-export const PointPanel = ({ point, refused, onChange, onDelete }: Props) => {
+export const PointPanel = ({
+  point,
+  refused,
+  points,
+  rooms,
+  walls,
+  linking,
+  onChange,
+  onLinkingChange,
+  onUnlink,
+  onDelete,
+}: Props) => {
   const { t } = useTranslation()
   const [pickerOpened, picker] = useDisclosure(false)
   const [group, setGroup] = useState<ElementGroup | null>(null)
@@ -99,6 +121,17 @@ export const PointPanel = ({ point, refused, onChange, onDelete }: Props) => {
           </div>
         ) : null}
       </div>
+      {holds(point, 'switch') ? (
+        <SwitchControls
+          point={point}
+          points={points}
+          rooms={rooms}
+          walls={walls}
+          linking={linking}
+          onLinkingChange={onLinkingChange}
+          onUnlink={onUnlink}
+        />
+      ) : null}
       {refused ? (
         <div role="alert">
           <Text size="sm">

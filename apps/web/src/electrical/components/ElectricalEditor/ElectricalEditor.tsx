@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@diwire/ui-kit'
+import { useKeyDown } from '@/electrical/hooks/use-key-down'
 import { useStoredFlag } from '@/electrical/hooks/use-stored-flag'
 import { elementsWithOf } from '@/electrical/utils/elements'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
@@ -11,20 +12,21 @@ import {
   standingPointsOf,
   type MarkSide,
 } from '@/electrical/utils/points'
+import {
+  holds,
+  linkableLightsOf,
+  prunedLinksOf,
+  relinkedPointsOf,
+} from '@/electrical/utils/switch-links'
 import { EditorHeader } from '@/floor-plan/components/EditorHeader'
 import { FloorMenu } from '@/floor-plan/components/FloorMenu'
 import { InlineField } from '@/floor-plan/components/InlineField'
-import { OpeningShapes } from '@/floor-plan/components/OpeningShapes'
 import { PlanCanvas } from '@/floor-plan/components/PlanCanvas'
-import { PlanUnderlay } from '@/floor-plan/components/PlanUnderlay'
-import { RoomLabels } from '@/floor-plan/components/RoomLabels'
 import { SpanMark } from '@/floor-plan/components/SpanMark'
-import { WallShapes } from '@/floor-plan/components/WallShapes'
 import { FloorDraftContext } from '@/floor-plan/contexts/floor-draft'
 import { useDraftedFloor } from '@/floor-plan/hooks/use-drafted-floor'
+import { useNamedRooms } from '@/floor-plan/hooks/use-named-rooms'
 import type { Point } from '@/floor-plan/utils/geometry'
-import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
-import { regionsOf } from '@/floor-plan/utils/regions-of'
 import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
@@ -37,9 +39,11 @@ import type {
   Project,
   Rect,
 } from '@/projects/api/project-query'
+import { FloorBackdrop } from '../FloorBackdrop'
+import { LinkedPoints } from '../LinkedPoints'
+import { LinkingBanner } from '../LinkingBanner'
 import { Palette } from '../Palette'
 import { PointPanel } from '../PointPanel'
-import { PointShapes } from '../PointShapes'
 import { RefusalNote } from '../RefusalNote'
 import classes from './ElectricalEditor.module.css'
 
@@ -61,7 +65,7 @@ const reachPx = 24
 export const ElectricalEditor = ({ project, floor }: Props) => {
   const { t } = useTranslation()
   const draft = useDraftedFloor(project, floor)
-  const { plan, crop, outline, walls, openings } = floor
+  const { outline, walls, openings } = floor
   const [points, setPoints] = useState(() => standingPointsOf(floor.points, walls))
   const [tool, setTool] = useState<ElementKind | null>(null)
   const [snap, setSnap] = useStoredFlag('diwire.electrical.snap')
@@ -69,21 +73,23 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [refused, setRefused] = useState(false)
+  const [linking, setLinking] = useState(false)
   const [underlayShown, setUnderlayShown] = useStoredFlag('diwire.electrical.underlay')
 
-  const rooms = useMemo(
-    () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
-    [t, walls, outline, floor.rooms],
-  )
+  const rooms = useNamedRooms(walls, outline, floor.rooms)
   const selected = points.find(({ id }) => id === selectedId)
+  const linkingShown = linking && selected !== undefined && holds(selected, 'switch')
 
   const marksAt = (scale: number) =>
     selected === undefined ? [] : pointMarksOf(selected, walls, scale)
 
+  // A box that loses its switch or its light loses the links through it, so none is left pointing at nothing.
   const commit = (next: ElectricalPoint[]) => {
-    setPoints(next)
+    const pruned = prunedLinksOf(next)
+
+    setPoints(pruned)
     setRefused(false)
-    draft.stage({ points: next })
+    draft.stage({ points: pruned })
   }
 
   const placedAt = (kind: ElementKind, id: string, at: Point, scale: number) =>
@@ -95,6 +101,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     setPointer(null)
     setEditing(null)
     setRefused(false)
+    setLinking(false)
   }
 
   const selectTool = (kind: ElementKind) => {
@@ -104,6 +111,8 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
 
   const changePoint = (id: string, changes: Partial<ElectricalPoint>) =>
     commit(points.map((point) => (point.id === id ? { ...point, ...changes } : point)))
+
+  const toggleLink = (lightId: string) => commit(relinkedPointsOf(points, selectedId, lightId))
 
   const removeSelected = () => {
     if (selectedId === null) return
@@ -115,6 +124,14 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   // A distance label starts typing; a point is selected, taking the tool's element into its box; a
   // spot that takes the element gets a new point, selected, and any other keeps placing.
   const pick = (at: Point, scale: number) => {
+    if (linkingShown) {
+      const light = pointAtOf(linkableLightsOf(points, selectedId), walls, at, scale)
+
+      if (light !== undefined) toggleLink(light.id)
+
+      return
+    }
+
     const mark = marksAt(scale).find(({ mark: { labelAt }, label }) =>
       hits(at, labelAt, labelSizeOf(label, false), scale),
     )
@@ -156,23 +173,17 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   const hover = (at: Point | null, scale: number) =>
     setPointer(at === null ? null : { point: at, scale })
 
-  const actOnKey = useEffectEvent((event: KeyboardEvent) => {
+  useKeyDown((event) => {
     const deletes = event.key === 'Delete' || event.key === 'Backspace'
 
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && linkingShown) {
+      setLinking(false)
+    } else if (event.key === 'Escape') {
       select(null)
     } else if (deletes && !typesInto(event.target)) {
       removeSelected()
     }
   })
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => actOnKey(event)
-
-    window.addEventListener('keydown', onKeyDown)
-
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
 
   const ghost =
     tool === null || pointer === null || pointAtOf(points, walls, pointer.point, pointer.scale)
@@ -238,6 +249,12 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
                 key={selected.id}
                 point={selected}
                 refused={refused}
+                points={points}
+                rooms={rooms}
+                walls={walls}
+                linking={linkingShown}
+                onLinkingChange={setLinking}
+                onUnlink={toggleLink}
                 onChange={(changes) => changePoint(selected.id, changes)}
                 onDelete={removeSelected}
               />
@@ -247,6 +264,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
         <PlanCanvas
           label={t('electrical.canvas')}
           bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
+          toolbar={linkingShown ? <LinkingBanner onDone={() => setLinking(false)} /> : undefined}
           callout={editingCallout ?? refusalCallout}
           blocked={refusal !== undefined}
           onClick={pick}
@@ -254,35 +272,19 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
         >
           {({ scale }) => (
             <>
-              <PlanUnderlay
-                plan={plan}
-                rotationDeg={floor.rotationDeg}
-                crop={crop}
-                outline={outline}
-                shown={underlayShown}
-              />
-              <WallShapes
-                walls={walls}
-                draft={null}
-                start={null}
-                selectedId={null}
-                selectable={false}
+              <FloorBackdrop
+                floor={floor}
+                rooms={rooms}
+                underlayShown={underlayShown}
                 scale={scale}
               />
-              <g className={classes.inert}>
-                <OpeningShapes
-                  openings={openings}
-                  walls={walls}
-                  ghost={undefined}
-                  selectedId={null}
-                />
-              </g>
-              <RoomLabels rooms={rooms} renamable={false} scale={scale} />
-              <PointShapes
+              <LinkedPoints
                 points={points}
                 walls={walls}
+                outline={outline}
+                selected={selected}
                 ghost={ghost && { point: ghost.point, blocked: refusal !== undefined }}
-                selectedId={selectedId}
+                linking={linkingShown}
                 scale={scale}
               />
               {shownMarksAt(scale).map(({ side, mark, label }) => (

@@ -1,14 +1,13 @@
 import { IconPencil, IconPointer, IconTrash } from '@tabler/icons-react'
-import { useEffect, useEffectEvent, useMemo, useState, useTransition } from 'react'
+import { useEffect, useEffectEvent, useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton, SegmentedControl, Switch, Text } from '@diwire/ui-kit'
 import { carriedPointsOf } from '@/electrical/utils/points'
 import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
+import { useNamedRooms } from '@/floor-plan/hooks/use-named-rooms'
 import type { Point } from '@/floor-plan/utils/geometry'
-import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { carriedOpeningsOf } from '@/floor-plan/utils/openings'
-import { regionsOf } from '@/floor-plan/utils/regions-of'
 import { furthestStepOf } from '@/floor-plan/utils/steps'
 import { typesInto } from '@/floor-plan/utils/types-into'
 import {
@@ -62,10 +61,7 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
   const [underlayShown, setUnderlayShown] = useState(true)
 
   const selected = walls.find(({ id }) => id === selectedId)
-  const rooms = useMemo(
-    () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
-    [t, walls, outline, floor.rooms],
-  )
+  const rooms = useNamedRooms(walls, outline, floor.rooms)
 
   const thicknessOf = (ofKind: WallKind, custom = customThicknessCm) => {
     if (ofKind === 'divider') return 0

@@ -1,0 +1,1 @@
+export { LinkingBanner } from './LinkingBanner'

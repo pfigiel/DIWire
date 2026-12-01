@@ -56,6 +56,15 @@
       "bulletList": "Lista punktowana",
       "orderedList": "Lista numerowana"
     },
-    "delete": "Usuń punkt"
+    "delete": "Usuń punkt",
+    "named": "{{element}} · {{room}}"
+  },
+  "links": {
+    "label": "Steruje",
+    "unlink": "Odłącz: {{light}}",
+    "start": "Połącz z punktami świetlnymi",
+    "done": "Gotowe",
+    "banner": "Kliknij punkty świetlne, którymi steruje ten łącznik",
+    "alsoFrom": "Te punkty mają też łączniki: {{switches}}"
   }
 }

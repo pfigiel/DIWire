@@ -1,0 +1,8 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--dw-spacing-md);
+  padding-inline-start: var(--dw-spacing-sm);
+  font-size: var(--dw-text-font-size-sm);
+  white-space: nowrap;
+}

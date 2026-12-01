@@ -1,0 +1,4 @@
+/* Doors and windows are only drawn here; they cannot be picked, so the pointer passes through them. */
+.inert {
+  pointer-events: none;
+}

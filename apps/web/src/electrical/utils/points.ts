@@ -1,4 +1,5 @@
 import type { Point } from '@/floor-plan/utils/geometry'
+import { regionAtOf, type Region } from '@/floor-plan/utils/regions-of'
 import type {
   ElectricalPoint,
   ElementKind,
@@ -14,6 +15,7 @@ import {
   freeStands,
   type Direction,
 } from './free-positions'
+import { prunedLinksOf } from './switch-links'
 import {
   aimedWallPositionOf,
   carriedWallPositionOf,
@@ -44,6 +46,17 @@ export const symbolCenterOf = ({ position }: ElectricalPoint, walls: Wall[], sca
   const place = wallPlaceOf(position, walls)
 
   return place === undefined ? undefined : offFaceOf(place, place.along, symbolRadiusPx / scale)
+}
+
+/** The room a point stands in, judged where its symbol is drawn at full scale, just off the wall it is set into. */
+export const roomOf = <Room extends { region: Region }>(
+  point: ElectricalPoint,
+  rooms: Room[],
+  walls: Wall[],
+) => {
+  const center = symbolCenterOf(point, walls, 1)
+
+  return center && rooms.find(({ region }) => regionAtOf([region], center) !== undefined)
 }
 
 export const pointAtOf = (
@@ -116,22 +129,26 @@ export const distancedPointOf = (
   return moved && { ...point, position: moved }
 }
 
-/** The points that still have their walls to stand by; walls change under them. */
+/** The points that still have their walls to stand by, walls changing under them, and no link to one that went. */
 export const standingPointsOf = (points: ElectricalPoint[], walls: Wall[]) =>
-  points.filter(({ position }) =>
-    position.kind === 'wall'
-      ? wallPlaceOf(position, walls) !== undefined
-      : freeStands(position, walls),
+  prunedLinksOf(
+    points.filter(({ position }) =>
+      position.kind === 'wall'
+        ? wallPlaceOf(position, walls) !== undefined
+        : freeStands(position, walls),
+    ),
   )
 
-/** The points after their walls were redrawn, each kept where it stood; one left without its walls is dropped. */
+/** The points after their walls were redrawn, each kept where it stood; one left without its walls is dropped, with its links. */
 export const carriedPointsOf = (points: ElectricalPoint[], before: Wall[], after: Wall[]) =>
-  points.flatMap((point) => {
-    const { position } = point
-    const carried =
-      position.kind === 'wall'
-        ? carriedWallPositionOf(position, before, after)
-        : carriedFreePositionOf(position, before, after)
+  prunedLinksOf(
+    points.flatMap((point) => {
+      const { position } = point
+      const carried =
+        position.kind === 'wall'
+          ? carriedWallPositionOf(position, before, after)
+          : carriedFreePositionOf(position, before, after)
 
-    return carried === undefined ? [] : [{ ...point, position: carried }]
-  })
+      return carried === undefined ? [] : [{ ...point, position: carried }]
+    }),
+  )

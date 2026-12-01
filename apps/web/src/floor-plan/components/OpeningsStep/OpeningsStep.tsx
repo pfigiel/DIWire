@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Button, Switch, Text } from '@diwire/ui-kit'
 import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
+import { useNamedRooms } from '@/floor-plan/hooks/use-named-rooms'
 import type { Point } from '@/floor-plan/utils/geometry'
-import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { openingMarksOf } from '@/floor-plan/utils/opening-marks-of'
 import {
   distancedOpeningOf,
@@ -15,7 +15,6 @@ import {
   placedOpeningOf,
   standingOpeningsOf,
 } from '@/floor-plan/utils/openings'
-import { regionsOf } from '@/floor-plan/utils/regions-of'
 import { hits, labelSizeOf } from '@/floor-plan/utils/span-mark-of'
 import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { typesInto } from '@/floor-plan/utils/types-into'
@@ -63,10 +62,7 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
 
   const solidWalls = useMemo(() => walls.filter((wall) => !isDivider(wall)), [walls])
-  const rooms = useMemo(
-    () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
-    [t, walls, outline, floor.rooms],
-  )
+  const rooms = useNamedRooms(walls, outline, floor.rooms)
   const selected = openings.find(({ id }) => id === selectedId)
   const selectedPlace = selected === undefined ? undefined : openingPlaceOf(selected, walls)
 
