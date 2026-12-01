@@ -4,8 +4,8 @@ import classes from './SpanMark.module.css'
 type Props = {
   mark: Mark
   label: string
-  /** Unverified is traced and still adjusts; locked was typed by the user; blocking is a lock in the way of an edit. */
-  state: 'unverified' | 'locked' | 'blocking'
+  /** Plain only measures; unverified is traced and still adjusts; locked was typed by the user; blocking is a lock in the way of an edit. */
+  state: 'plain' | 'unverified' | 'locked' | 'blocking'
   /** Screen pixels per centimetre, so ticks and the label keep their size at any zoom. */
   scale: number
 }
@@ -19,7 +19,7 @@ export const SpanMark = ({ mark: { from, to, labelAt }, label, state, scale }: P
     x: ((from.y - to.y) / length) * (tickPx / scale),
     y: ((to.x - from.x) / length) * (tickPx / scale),
   }
-  const locked = state !== 'unverified'
+  const locked = state === 'locked' || state === 'blocking'
   const { width, height } = labelSizeOf(label, locked)
 
   return (

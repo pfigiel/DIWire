@@ -123,8 +123,8 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
 
   // A distance label of the selected opening starts typing; an opening is selected; a bare wall takes a new one.
   const pick = (point: Point, scale: number) => {
-    const mark = marksAt(scale).find(({ mark: { labelAt }, label, locked }) =>
-      hits(point, labelAt, labelSizeOf(label, locked), scale),
+    const mark = marksAt(scale).find(({ mark: { labelAt }, label }) =>
+      hits(point, labelAt, labelSizeOf(label, false), scale),
     )
     const opening = openingAtOf(openings, walls, point, reachPx / scale)
 
@@ -268,14 +268,8 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
               ghost={ghost}
               selectedId={selectedId}
             />
-            {marksAt(scale).map(({ side, mark, label, locked }) => (
-              <SpanMark
-                key={side}
-                mark={mark}
-                label={label}
-                state={locked ? 'locked' : 'unverified'}
-                scale={scale}
-              />
+            {marksAt(scale).map(({ side, mark, label }) => (
+              <SpanMark key={side} mark={mark} label={label} state="plain" scale={scale} />
             ))}
           </>
         )}

@@ -10,8 +10,7 @@ const gapPx = 4
 
 /**
  * The opening's distance to the corner on either side, drawn beside its wall: away from a door's
- * swing, and towards the middle of the plan for anything that has none. The side it is measured from is locked;
- * the other follows from it.
+ * swing, and towards the middle of the plan for anything that has none.
  */
 export const openingMarksOf = (
   opening: Opening,
@@ -27,9 +26,8 @@ export const openingMarksOf = (
   const pointOf = (along: number) => (lying ? { x: along, y: level } : { x: level, y: along })
 
   const markOf = (at: 'from' | 'to') => {
-    const locked = opening.anchor === at
     const label = spanLabelOf(distances[at])
-    const size = labelSizeOf(label, locked)
+    const size = labelSizeOf(label, false)
     // Clear of the opening's own stretch, so the two labels never meet over a narrow one.
     const reach = Math.max(
       distances[at] / 2,
@@ -44,7 +42,7 @@ export const openingMarksOf = (
           }
         : { from: pointOf(span.end), to: pointOf(segment.end), labelAt: pointOf(span.end + reach) }
 
-    return { side: at, mark, label, locked }
+    return { side: at, mark, label }
   }
 
   return [markOf('from'), markOf('to')]
