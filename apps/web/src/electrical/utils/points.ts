@@ -9,7 +9,7 @@ type Side = ElectricalPoint['anchor']
 /** How big a point's symbol is drawn, in screen pixels, whatever the zoom. */
 export const symbolRadiusPx = 11
 /**
- * How close a box's centre may come to a corner or to a door or a window: half a cover plate, which
+ * How close a box's centre may come to a corner or to an opening down to the floor: half a cover plate, which
  * is 80 to 85 mm across, since a plate cannot run into the wall beside it.
  */
 export const clearanceCm = 4
@@ -165,7 +165,11 @@ const roomyAt = (host: Wall, segment: Segment, along: number, walls: Wall[], ope
   along >= segment.start + clearanceCm - epsilon &&
   along <= segment.end - clearanceCm + epsilon &&
   openings.every((opening) => {
-    const place = opening.wallId === host.id ? openingPlaceOf(opening, walls) : undefined
+    // A window leaves wall below its sill, where a socket often goes; a door, or a window down to the
+    // floor, leaves none.
+    const reachesFloor = opening.kind !== 'window' || (opening.sillCm ?? 0) <= 0
+    const blocks = opening.wallId === host.id && reachesFloor
+    const place = blocks ? openingPlaceOf(opening, walls) : undefined
 
     return (
       place === undefined ||
@@ -186,7 +190,7 @@ type Placement = {
 
 /**
  * A new socket on the wall face nearest a point, measured from the closer corner and kept clear of
- * them, or nothing where no face is in reach or the spot is at or beside a door or a window.
+ * them, or nothing where no face is in reach or the spot is at or beside a door or a window down to the floor.
  */
 export const placedPointOf = ({
   id,
@@ -244,7 +248,7 @@ export const placedPointOf = ({
 
 /**
  * The point measured from the corner on one side instead, that distance away; nothing where that
- * leaves no room for its cover plate by a corner, a door or a window.
+ * leaves no room for its cover plate by a corner, a door or a window down to the floor.
  */
 export const distancedPointOf = (
   point: ElectricalPoint,

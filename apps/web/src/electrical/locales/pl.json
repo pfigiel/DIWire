@@ -14,7 +14,7 @@
     "label": "Wybrany punkt",
     "position": "Na rzucie widać odległości punktu od obu narożników ściany. Kliknij jedną z nich i wpisz wartość ze swojego rzutu, w centymetrach.",
     "distance": "Odległość od narożnika w centymetrach",
-    "refused": "Punkt się tu nie zmieści. Jego środek musi leżeć na ścianie co najmniej {{clearance}} od narożnika, drzwi i okna, żeby zmieściła się ramka.",
+    "refused": "Punkt się tu nie zmieści. Jego środek musi leżeć na ścianie co najmniej {{clearance}} od narożnika, drzwi i okna sięgającego podłogi, żeby zmieściła się ramka.",
     "delete": "Usuń punkt"
   },
   "failed": "Nie udało się zapisać. Spróbuj ponownie."
