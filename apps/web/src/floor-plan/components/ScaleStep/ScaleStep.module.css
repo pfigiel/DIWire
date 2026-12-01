@@ -3,3 +3,16 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--dw-spacing-md);
 }
+
+/* Takes the label's box, so typing over a dimension keeps the shape it had. */
+.box {
+  display: flex;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding-inline: 0;
+  border-radius: inherit;
+}

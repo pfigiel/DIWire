@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import classes from './InlineField.module.css'
 
@@ -7,12 +8,13 @@ type Props = {
   initial: string
   /** How wide the field is, in characters. */
   size: number
+  className?: string
   onSubmit: (value: string) => void
   onCancel: () => void
 }
 
 /** A field typed into in place, on the plan: Enter keeps the value, Escape or leaving drops it. */
-export const InlineField = ({ label, initial, size, onSubmit, onCancel }: Props) => {
+export const InlineField = ({ label, initial, size, className, onSubmit, onCancel }: Props) => {
   const [value, setValue] = useState(initial)
 
   const settle = (event: KeyboardEvent) => {
@@ -36,7 +38,7 @@ export const InlineField = ({ label, initial, size, onSubmit, onCancel }: Props)
     <input
       ref={field}
       aria-label={label}
-      className={classes.root}
+      className={clsx(classes.root, className)}
       size={size}
       value={value}
       onChange={(event) => setValue(event.currentTarget.value)}

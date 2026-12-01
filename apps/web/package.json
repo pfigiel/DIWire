@@ -16,6 +16,7 @@
     "@tabler/icons-react": "catalog:",
     "@tanstack/react-query": "5.103.2",
     "@tanstack/react-router": "1.170.39",
+    "clsx": "catalog:",
     "i18next": "26.4.2",
     "pdfjs-dist": "6.5.438",
     "react": "catalog:react",

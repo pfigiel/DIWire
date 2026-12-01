@@ -1,1 +1,1 @@
-export { DimensionLine, labelSizeOf } from './DimensionLine'
+export { DimensionLine, labelBoxOf } from './DimensionLine'

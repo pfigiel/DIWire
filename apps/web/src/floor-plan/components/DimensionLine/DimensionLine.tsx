@@ -12,11 +12,15 @@ type Props = {
 const tickPx = 10
 const labelPaddingPx = 14
 const characterWidthPx = 8.5
+/** Wide enough to type a length into, so the field standing in for the label fits its box. */
+const minimumCharacters = 7
+const labelHeightPx = 32
 
-/** The label's size on screen; the same figures draw it and decide whether a click landed on it. */
-export const labelSizeOf = (label: string) => ({
-  width: label.length * characterWidthPx + 2 * labelPaddingPx,
-  height: 32,
+/** The label's box on screen; the same figures draw it, catch a click on it and size the field typed over it. */
+export const labelBoxOf = (label: string) => ({
+  width: Math.max(label.length, minimumCharacters) * characterWidthPx + 2 * labelPaddingPx,
+  height: labelHeightPx,
+  radius: labelHeightPx / 4,
 })
 
 export const DimensionLine = ({ from, to, label, scale }: Props) => {
@@ -25,7 +29,7 @@ export const DimensionLine = ({ from, to, label, scale }: Props) => {
     x: ((from.y - to.y) / length) * (tickPx / scale),
     y: ((to.x - from.x) / length) * (tickPx / scale),
   }
-  const { width, height } = labelSizeOf(label)
+  const { width, height, radius } = labelBoxOf(label)
 
   return (
     <g>
@@ -46,7 +50,7 @@ export const DimensionLine = ({ from, to, label, scale }: Props) => {
           y={-height / 2}
           width={width}
           height={height}
-          rx={height / 4}
+          rx={radius}
         />
         <text className={classes.label} textAnchor="middle" dominantBaseline="central">
           {label}

@@ -10,7 +10,7 @@ import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { centimetersLabelOf } from '@/formatting/labels'
 import type { Plan, Rect } from '@/projects/api/project-query'
 import { CroppedPlan } from '../CroppedPlan'
-import { DimensionLine, labelSizeOf } from '../DimensionLine'
+import { DimensionLine, labelBoxOf } from '../DimensionLine'
 import { InlineField } from '../InlineField'
 import { PlanCanvas } from '../PlanCanvas'
 import { StepLayout } from '../StepLayout'
@@ -43,6 +43,12 @@ const linesOf = (crop: Rect, scale: number) => {
   }
 }
 
+const boxStyleOf = ({ width, height, radius }: ReturnType<typeof labelBoxOf>) => ({
+  width,
+  height,
+  borderRadius: radius,
+})
+
 const middleOf = ({ from, to }: { from: Point; to: Point }) => ({
   x: (from.x + to.x) / 2,
   y: (from.y + to.y) / 2,
@@ -62,7 +68,7 @@ export const ScaleStep = ({ plan, crop }: Props) => {
   const pick = (point: Point, scale: number) => {
     const lines = linesOf(crop, scale)
     const side = (['width', 'height'] as const).find((candidate) =>
-      hits(point, middleOf(lines[candidate]), labelSizeOf(labelOf(values[candidate])), scale),
+      hits(point, middleOf(lines[candidate]), labelBoxOf(labelOf(values[candidate])), scale),
     )
 
     setEditing(side === undefined ? null : { side, at: middleOf(lines[side]) })
@@ -92,14 +98,20 @@ export const ScaleStep = ({ plan, crop }: Props) => {
           at: editing.at,
           side: 'over' as const,
           content: (
-            <InlineField
-              key={editing.side}
-              label={t(`floorPlan.scale.${editing.side}`)}
-              initial={String(values[editing.side] ?? '')}
-              size={6}
-              onSubmit={submit}
-              onCancel={stopEditing}
-            />
+            <div
+              className={classes.box}
+              style={boxStyleOf(labelBoxOf(labelOf(values[editing.side])))}
+            >
+              <InlineField
+                key={editing.side}
+                label={t(`floorPlan.scale.${editing.side}`)}
+                initial={String(values[editing.side] ?? '')}
+                size={6}
+                className={classes.field}
+                onSubmit={submit}
+                onCancel={stopEditing}
+              />
+            </div>
           ),
         }
 
