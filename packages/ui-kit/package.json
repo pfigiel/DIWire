@@ -10,9 +10,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "type:check": "tsc --noEmit",
-    "storybook": "storybook dev --port 6006 --no-open",
-    "storybook:build": "storybook build"
+    "type:check": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
@@ -30,8 +28,6 @@
     "@diwire/eslint-config": "workspace:*",
     "@diwire/postcss-config": "workspace:*",
     "@diwire/tsconfig": "workspace:*",
-    "@storybook/addon-a11y": "10.6.5",
-    "@storybook/react-vite": "10.6.5",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
@@ -39,7 +35,6 @@
     "jiti": "catalog:",
     "react": "catalog:react",
     "react-dom": "catalog:react",
-    "storybook": "10.6.5",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

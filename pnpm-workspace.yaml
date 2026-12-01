@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 allowBuilds:
-  # Storybook's and the backend's bundler; its install script places the platform binary.
+  # The backend's and Vite's bundler; its install script places the platform binary.
   esbuild: true
 
 catalog:

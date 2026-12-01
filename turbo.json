@@ -24,13 +24,6 @@
     },
     "type:check": {
       "dependsOn": ["transit"]
-    },
-    "storybook": {
-      "cache": false,
-      "persistent": true
-    },
-    "storybook:build": {
-      "outputs": ["storybook-static/**"]
     }
   }
 }

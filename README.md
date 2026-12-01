@@ -33,25 +33,23 @@ Coding standards are in [AGENTS.md](AGENTS.md), which every coding agent loads a
 
 Every task runs through turbo, so it covers each package that defines it.
 
-| Command                | What it does                                       |
-| ---------------------- | -------------------------------------------------- |
-| `pnpm dev`             | Runs each package's dev server                     |
-| `pnpm build`           | Builds every package                               |
-| `pnpm preview`         | Builds, then serves the build                      |
-| `pnpm storybook`       | Serves the ui-kit stories at http://localhost:6006 |
-| `pnpm storybook:build` | Builds the static Storybook                        |
-| `pnpm lint`            | ESLint                                             |
-| `pnpm lint:css`        | Stylelint over every CSS file                      |
-| `pnpm type:check`      | `tsc --noEmit`                                     |
-| `pnpm knip`            | Reports unused files, exports and dependencies     |
-| `pnpm deps:audit`      | Fails on a high or critical advisory               |
-| `pnpm format`          | Prettier, writing in place                         |
+| Command           | What it does                                   |
+| ----------------- | ---------------------------------------------- |
+| `pnpm dev`        | Runs each package's dev server                 |
+| `pnpm build`      | Builds every package                           |
+| `pnpm preview`    | Builds, then serves the build                  |
+| `pnpm lint`       | ESLint                                         |
+| `pnpm lint:css`   | Stylelint over every CSS file                  |
+| `pnpm type:check` | `tsc --noEmit`                                 |
+| `pnpm knip`       | Reports unused files, exports and dependencies |
+| `pnpm deps:audit` | Fails on a high or critical advisory           |
+| `pnpm format`     | Prettier, writing in place                     |
 
 ## What runs without you asking
 
 - **On commit** — Prettier, Stylelint, ESLint, `type:check` and `knip` over what you staged.
 - **On push** — `deps:audit`.
-- **On a pull request** — Prettier, ESLint, Stylelint, `type:check`, `knip`, the build and the
-  Storybook build, in [CI](.github/workflows/ci.yml).
+- **On a pull request** — Prettier, ESLint, Stylelint, `type:check`, `knip` and the build, in
+  [CI](.github/workflows/ci.yml).
 - **On `main` after a merge** — the same checks, and once they pass the API deploys to Supabase and
   the app to Vercel, in [the deploy workflow](.github/workflows/deploy.yml).

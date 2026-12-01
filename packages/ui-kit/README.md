@@ -22,7 +22,3 @@ There is one colour scheme, light, whatever the system prefers.
 Components style themselves in CSS modules, reading `--dw-*`. Loops over sizes or tones use `@each`
 from [`@diwire/postcss-config`](../postcss-config), which a consuming app must load for these
 stylesheets to compile.
-
-## Stories
-
-`pnpm storybook` serves the component catalogue at http://localhost:6006.

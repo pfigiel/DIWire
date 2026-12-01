@@ -18,4 +18,4 @@
 
 ## Verification
 
-<!-- What was checked in the running app or Storybook, and where — by a person or by an agent driving a browser. Take it from what this work actually did; when nothing was checked by hand, write "None". -->
+<!-- What was checked in the running app, and where — by a person or by an agent driving a browser. Take it from what this work actually did; when nothing was checked by hand, write "None". -->

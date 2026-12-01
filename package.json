@@ -17,8 +17,6 @@
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input --ignore-path .gitignore --cache --cache-location node_modules/.cache/stylelint/",
     "knip": "knip",
     "type:check": "turbo run type:check",
-    "storybook": "turbo run storybook",
-    "storybook:build": "turbo run storybook:build",
     "deps:audit": "pnpm audit --audit-level high",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",

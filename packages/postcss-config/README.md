@@ -31,8 +31,5 @@ ui-kit instead of below the app, so the two lists are added to together.
 @layer mantine, ui-kit;
 ```
 
-Mantine first, then ui-kit, then everything an app writes. Two stylesheets deliberately stay out:
-
-- `globals.css`, because it has to outrank the theme Mantine injects at runtime, which is unlayered.
-- `*.stories.module.css`, because a story stands in for a call site and must override the component
-  it is showing.
+Mantine first, then ui-kit, then everything an app writes. `globals.css` deliberately stays out,
+because it has to outrank the theme Mantine injects at runtime, which is unlayered.

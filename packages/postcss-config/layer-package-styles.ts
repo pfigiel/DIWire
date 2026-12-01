@@ -6,14 +6,13 @@ const layers = ['ui-kit']
 const packageStylesheet = new RegExp(
   String.raw`[\\/]packages[\\/](${layers.join('|')})[\\/].*\.module\.css$`,
 )
-const storyStylesheet = /\.stories\.module\.css$/
 
 export const layerPackageStyles = (): Plugin => ({
   postcssPlugin: 'diwire-layer-package-styles',
   Once: (root, { AtRule }) => {
     const file = root.source?.input.file
 
-    if (!file || storyStylesheet.test(file)) {
+    if (!file) {
       return
     }
 
