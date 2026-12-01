@@ -45,7 +45,6 @@
   },
   "point": {
     "label": "Wybrany punkt",
-    "position": "Na rzucie widać odległości punktu od ścian. Kliknij jedną z nich i wpisz wartość ze swojego rzutu, w centymetrach.",
     "distance": "Odległość w centymetrach",
     "refused": "Punktu nie da się tak przesunąć. Na ścianie jego środek musi leżeć co najmniej {{clearance}} od narożnika, drzwi i okna sięgającego podłogi, a w pomieszczeniu nie może przejść za ścianę.",
     "delete": "Usuń punkt"
