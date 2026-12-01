@@ -6,8 +6,8 @@ import {
   ChipGroup,
   Heading,
   OptionButton,
+  RichTextEditor,
   Text,
-  Textarea,
   TileButton,
   useDisclosure,
 } from '@diwire/ui-kit'
@@ -106,8 +106,16 @@ export const PointPanel = ({ point, refused, onChange, onDelete }: Props) => {
           </Text>
         </div>
       ) : null}
-      <Textarea
-        label={t('electrical.point.note')}
+      <RichTextEditor
+        label={t('electrical.point.note.label')}
+        controlLabels={{
+          bold: t('electrical.point.note.bold'),
+          italic: t('electrical.point.note.italic'),
+          underline: t('electrical.point.note.underline'),
+          strike: t('electrical.point.note.strike'),
+          bulletList: t('electrical.point.note.bulletList'),
+          orderedList: t('electrical.point.note.orderedList'),
+        }}
         value={point.note ?? ''}
         onChange={(note) => onChange({ note })}
       />
