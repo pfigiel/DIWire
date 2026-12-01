@@ -63,7 +63,7 @@ export const tokens = {
     /** A box holding fittings of more than one group, which no single group's colour stands for. */
     box: { color: '#3a3f48' },
   },
-  element: { tile: { width: '5rem', min: { height: '7.25rem' }, icon: { size: '1.625rem' } } },
+  element: { tile: { width: '5rem', icon: { size: '1.625rem' } } },
   shadow: { md: '0 4px 16px rgb(22 24 29 / 8%)' },
   motion: { duration: '200ms', easing: 'ease' },
 } as const
