@@ -21,7 +21,7 @@ export const tokens = {
   /** Something in the way of what the user just tried. */
   warning: { color: '#9a3412', line: { color: '#c2410c' }, background: { color: '#fff1e8' } },
   control: {
-    height: { xs: '2.25rem', sm: '2.5rem', md: '2.875rem' },
+    height: { xxs: '1.5rem', xs: '2.25rem', sm: '2.5rem', md: '2.875rem' },
     /** Translucent, so a hovered control darkens whatever surface it sits on. */
     hover: { background: { color: 'rgb(0 0 0 / 5%)' } },
   },
@@ -60,7 +60,10 @@ export const tokens = {
     tv: { color: '#0d9488' },
     audio: { color: '#db2777' },
     wires: { color: '#7c3aed' },
+    /** A box holding fittings of more than one group, which no single group's colour stands for. */
+    box: { color: '#3a3f48' },
   },
+  element: { tile: { width: '5rem', min: { height: '7.25rem' }, icon: { size: '1.625rem' } } },
   shadow: { md: '0 4px 16px rgb(22 24 29 / 8%)' },
   motion: { duration: '200ms', easing: 'ease' },
 } as const

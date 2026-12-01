@@ -1,0 +1,42 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--dw-border-color);
+  border-radius: var(--dw-radius-md);
+}
+
+.button {
+  @mixin transition;
+
+  width: var(--dw-control-height-xxs);
+  min-width: 0;
+  height: var(--dw-control-height-xxs);
+  min-height: 0;
+  border-radius: var(--dw-radius-md);
+  background-color: transparent;
+  color: var(--dw-text-color-default);
+  transition-property: background-color, color;
+
+  &:hover {
+    background-color: var(--dw-control-hover-background-color);
+  }
+
+  &:disabled {
+    background-color: transparent;
+    color: var(--dw-text-color-dimmed);
+    opacity: 0.5;
+  }
+
+  & svg {
+    width: var(--dw-icon-size-sm);
+    height: var(--dw-icon-size-sm);
+  }
+}
+
+.value {
+  min-width: var(--dw-control-height-xxs);
+  font-size: var(--dw-text-font-size-sm);
+  font-weight: var(--dw-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

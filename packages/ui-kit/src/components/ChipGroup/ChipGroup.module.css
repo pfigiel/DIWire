@@ -1,0 +1,33 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dw-spacing-xs);
+}
+
+.label {
+  @mixin transition;
+
+  height: var(--dw-control-height-xs);
+  padding-inline: var(--dw-spacing-md);
+  border: 1px solid var(--dw-border-color);
+  background-color: var(--dw-surface-1-background-color);
+  color: var(--dw-text-color-default);
+  font-size: var(--dw-text-font-size-xs);
+  font-weight: var(--dw-font-weight-medium);
+  transition-property: background-color, border-color, color;
+
+  &:hover {
+    background-color: var(--dw-control-hover-background-color);
+  }
+
+  &[data-checked] {
+    padding-inline: var(--dw-spacing-md);
+    border-color: var(--dw-text-color-default);
+    background-color: var(--dw-text-color-default);
+    color: var(--dw-surface-1-background-color);
+  }
+}
+
+.iconWrapper {
+  display: none;
+}
