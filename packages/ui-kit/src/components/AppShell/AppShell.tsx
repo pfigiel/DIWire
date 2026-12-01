@@ -12,7 +12,7 @@ type Aside = {
 export type Props = {
   header: ReactNode
   sidebar?: ReactNode
-  /** A panel on the far side of the workspace, for whatever is selected in it. */
+  /** A panel over the far side of the workspace, for whatever is selected in it. */
   aside?: Aside
   children: ReactNode
 }
@@ -47,7 +47,10 @@ export const AppShell = ({ header, sidebar, aside, children }: Props) => {
           {aside.content}
         </MantineAppShell.Aside>
       )}
-      <MantineAppShell.Main className={clsx(hasSidebar && classes.workspace)}>
+      <MantineAppShell.Main
+        data-aside-opened={aside?.opened === true || undefined}
+        className={clsx(hasSidebar && classes.workspace, aside !== undefined && classes.underAside)}
+      >
         {children}
       </MantineAppShell.Main>
     </MantineAppShell>

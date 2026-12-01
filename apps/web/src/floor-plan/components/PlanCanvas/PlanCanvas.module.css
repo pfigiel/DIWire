@@ -37,7 +37,10 @@
 }
 
 .zoom {
-  right: var(--dw-spacing-md);
+  @mixin transition;
+
+  right: calc(var(--dw-shell-aside-overlap, 0rem) + var(--dw-spacing-md));
+  transition-property: right;
   bottom: var(--dw-spacing-md);
 }
 

@@ -27,3 +27,13 @@
   height: 100dvh;
   background-color: var(--dw-workspace-background-color);
 }
+
+/* The aside slides over the workspace rather than narrowing it, so what is drawn there stays put; `--dw-shell-aside-overlap` lets a control move out from under it. */
+.underAside {
+  --app-shell-aside-offset: 0rem;
+  --dw-shell-aside-overlap: 0rem;
+
+  &[data-aside-opened] {
+    --dw-shell-aside-overlap: var(--dw-shell-aside-width);
+  }
+}
