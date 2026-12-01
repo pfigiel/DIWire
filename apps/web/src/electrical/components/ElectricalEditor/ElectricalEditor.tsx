@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@diwire/ui-kit'
+import { useStoredFlag } from '@/electrical/hooks/use-stored-flag'
 import { elementsWithOf } from '@/electrical/utils/elements'
 import { pointMarksOf } from '@/electrical/utils/point-marks-of'
 import {
@@ -63,12 +64,12 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   const { plan, crop, outline, walls, openings } = floor
   const [points, setPoints] = useState(() => standingPointsOf(floor.points, walls))
   const [tool, setTool] = useState<ElementKind | null>(null)
-  const [snap, setSnap] = useState(false)
+  const [snap, setSnap] = useStoredFlag('diwire.electrical.snap')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [refused, setRefused] = useState(false)
-  const [underlayShown, setUnderlayShown] = useState(false)
+  const [underlayShown, setUnderlayShown] = useStoredFlag('diwire.electrical.underlay')
 
   const rooms = useMemo(
     () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
@@ -88,20 +89,17 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   const placedAt = (kind: ElementKind, id: string, at: Point, scale: number) =>
     placedPointOf({ id, kind, snap, at, reach: reachPx / scale, walls, openings, outline })
 
-  const selectTool = (kind: ElementKind) => {
-    setTool(tool === kind ? null : kind)
-    setSelectedId(null)
-    setPointer(null)
-    setEditing(null)
-    setRefused(false)
-  }
-
   const select = (id: string | null) => {
     setSelectedId(id)
     setTool(null)
     setPointer(null)
     setEditing(null)
     setRefused(false)
+  }
+
+  const selectTool = (kind: ElementKind) => {
+    select(null)
+    setTool(tool === kind ? null : kind)
   }
 
   const changePoint = (id: string, changes: Partial<ElectricalPoint>) =>
