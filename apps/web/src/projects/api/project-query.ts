@@ -139,6 +139,8 @@ export type ElectricalPoint = {
   id: string
   position: WallPosition | FreePosition
   elements: PointElement[]
+  /** Missing on points stored before notes existed. */
+  note?: string
 }
 
 export type Floor = {

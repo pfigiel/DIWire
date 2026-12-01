@@ -7,13 +7,14 @@ import {
   Heading,
   OptionButton,
   Text,
+  Textarea,
   TileButton,
   useDisclosure,
 } from '@diwire/ui-kit'
 import { elementGroups, elementsWithOf, type ElementGroup } from '@/electrical/utils/elements'
 import { clearanceCm } from '@/electrical/utils/wall-positions'
 import { centimetersLabelOf } from '@/formatting/labels'
-import type { ElectricalPoint, ElementKind, PointElement } from '@/projects/api/project-query'
+import type { ElectricalPoint, ElementKind } from '@/projects/api/project-query'
 import { ElementIcon } from '../ElementIcon'
 import { ElementTile } from '../ElementTile'
 import classes from './PointPanel.module.css'
@@ -22,11 +23,11 @@ type Props = {
   point: ElectricalPoint
   /** Whether the last position typed for the point was turned down. */
   refused: boolean
-  onElementsChange: (elements: PointElement[]) => void
+  onChange: (changes: Partial<ElectricalPoint>) => void
   onDelete: () => void
 }
 
-export const PointPanel = ({ point, refused, onElementsChange, onDelete }: Props) => {
+export const PointPanel = ({ point, refused, onChange, onDelete }: Props) => {
   const { t } = useTranslation()
   const [pickerOpened, picker] = useDisclosure(false)
   const [group, setGroup] = useState<ElementGroup | null>(null)
@@ -35,18 +36,20 @@ export const PointPanel = ({ point, refused, onElementsChange, onDelete }: Props
     elementGroups.find((entry) => entry.group === group)?.kinds ?? []
 
   const add = (kind: ElementKind) => {
-    onElementsChange(elementsWithOf(elements, kind))
+    onChange({ elements: elementsWithOf(elements, kind) })
     picker.close()
     setGroup(null)
   }
 
   const changeQuantity = (kind: ElementKind, quantity: number) =>
-    onElementsChange(
-      elements.map((element) => (element.kind === kind ? { ...element, quantity } : element)),
-    )
+    onChange({
+      elements: elements.map((element) =>
+        element.kind === kind ? { ...element, quantity } : element,
+      ),
+    })
 
   const remove = (kind: ElementKind) =>
-    onElementsChange(elements.filter((element) => element.kind !== kind))
+    onChange({ elements: elements.filter((element) => element.kind !== kind) })
 
   return (
     <section aria-label={t('electrical.point.label')} className={classes.root}>
@@ -103,6 +106,11 @@ export const PointPanel = ({ point, refused, onElementsChange, onDelete }: Props
           </Text>
         </div>
       ) : null}
+      <Textarea
+        label={t('electrical.point.note')}
+        value={point.note ?? ''}
+        onChange={(note) => onChange({ note })}
+      />
       <Button variant="secondary" size="sm" onClick={onDelete}>
         {t('electrical.point.delete')}
       </Button>

@@ -33,7 +33,6 @@ import type {
   Floor,
   Outline,
   Plan,
-  PointElement,
   Project,
   Rect,
 } from '@/projects/api/project-query'
@@ -105,8 +104,8 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     setRefused(false)
   }
 
-  const changeElements = (id: string, elements: PointElement[]) =>
-    commit(points.map((point) => (point.id === id ? { ...point, elements } : point)))
+  const changePoint = (id: string, changes: Partial<ElectricalPoint>) =>
+    commit(points.map((point) => (point.id === id ? { ...point, ...changes } : point)))
 
   const removeSelected = () => {
     if (selectedId === null) return
@@ -126,7 +125,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
     if (mark !== undefined) {
       setEditing({ side: mark.side, at: mark.mark.labelAt, label: mark.label })
     } else if (hit !== undefined) {
-      if (tool !== null) changeElements(hit.id, elementsWithOf(hit.elements, tool))
+      if (tool !== null) changePoint(hit.id, { elements: elementsWithOf(hit.elements, tool) })
       select(hit.id)
     } else if (tool !== null) {
       const placed = placedAt(tool, crypto.randomUUID(), at, scale)
@@ -241,7 +240,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
                 key={selected.id}
                 point={selected}
                 refused={refused}
-                onElementsChange={(elements) => changeElements(selected.id, elements)}
+                onChange={(changes) => changePoint(selected.id, changes)}
                 onDelete={removeSelected}
               />
             ),
