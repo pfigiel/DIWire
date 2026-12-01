@@ -210,7 +210,13 @@ export const DimensionsStep = ({ plan: sheet, crop, outline }: Props) => {
           return (
             <>
               <rect className={classes.paper} width={outline.widthCm} height={outline.heightCm} />
-              <PlanUnderlay plan={sheet} crop={crop} outline={outline} shown={underlayShown} />
+              <PlanUnderlay
+                plan={sheet}
+                rotationDeg={floor.rotationDeg}
+                crop={crop}
+                outline={outline}
+                shown={underlayShown}
+              />
               <WallShapes
                 walls={plan.walls}
                 draft={null}

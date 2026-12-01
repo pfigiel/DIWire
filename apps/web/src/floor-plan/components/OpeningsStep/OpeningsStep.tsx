@@ -252,7 +252,13 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
       >
         {({ scale }) => (
           <>
-            <PlanUnderlay plan={plan} crop={crop} outline={outline} shown={underlayShown} />
+            <PlanUnderlay
+              plan={plan}
+              rotationDeg={floor.rotationDeg}
+              crop={crop}
+              outline={outline}
+              shown={underlayShown}
+            />
             <WallShapes
               walls={walls}
               draft={null}

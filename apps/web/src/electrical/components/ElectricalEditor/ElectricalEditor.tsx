@@ -15,6 +15,7 @@ import { FloorMenu } from '@/floor-plan/components/FloorMenu'
 import { InlineField } from '@/floor-plan/components/InlineField'
 import { OpeningShapes } from '@/floor-plan/components/OpeningShapes'
 import { PlanCanvas } from '@/floor-plan/components/PlanCanvas'
+import { PlanUnderlay } from '@/floor-plan/components/PlanUnderlay'
 import { RoomLabels } from '@/floor-plan/components/RoomLabels'
 import { SpanMark } from '@/floor-plan/components/SpanMark'
 import { WallShapes } from '@/floor-plan/components/WallShapes'
@@ -31,7 +32,9 @@ import type {
   ElementKind,
   Floor,
   Outline,
+  Plan,
   Project,
+  Rect,
 } from '@/projects/api/project-query'
 import { Palette } from '../Palette'
 import { PointPanel } from '../PointPanel'
@@ -40,8 +43,7 @@ import classes from './ElectricalEditor.module.css'
 
 type Props = {
   project: Project
-  floor: Floor
-  outline: Outline
+  floor: Floor & { plan: Plan; crop: Rect; outline: Outline }
 }
 
 /** The distance being typed on the plan: which side's, and the label it stands in for. */
@@ -54,10 +56,10 @@ type Editing = {
 /** How far from a wall the pointer may be and still place a point on it. */
 const reachPx = 24
 
-export const ElectricalEditor = ({ project, floor, outline }: Props) => {
+export const ElectricalEditor = ({ project, floor }: Props) => {
   const { t } = useTranslation()
   const update = useUpdateFloor(project.id, floor.id)
-  const { walls, openings } = floor
+  const { plan, crop, outline, walls, openings } = floor
   const [points, setPoints] = useState(() => standingPointsOf(floor.points, walls))
   const [tool, setTool] = useState<ElementKind | null>(null)
   const [snap, setSnap] = useState(false)
@@ -65,6 +67,7 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
   const [pointer, setPointer] = useState<{ point: Point; scale: number } | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [refused, setRefused] = useState(false)
+  const [underlayShown, setUnderlayShown] = useState(false)
 
   const rooms = useMemo(
     () => namedRoomsOf(t, regionsOf(walls, outline, { dividers: true }), floor.rooms),
@@ -221,7 +224,14 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
         <>
           <FloorMenu project={project} floor={floor} />
           <hr className={classes.divider} />
-          <Palette tool={tool} snap={snap} onSelectTool={selectTool} onSnapChange={setSnap} />
+          <Palette
+            tool={tool}
+            snap={snap}
+            underlayShown={underlayShown}
+            onSelectTool={selectTool}
+            onSnapChange={setSnap}
+            onUnderlayChange={setUnderlayShown}
+          />
           {update.isError ? (
             <div role="alert" className={classes.footer}>
               <Text size="sm">{t('electrical.failed')}</Text>
@@ -247,6 +257,13 @@ export const ElectricalEditor = ({ project, floor, outline }: Props) => {
       >
         {({ scale }) => (
           <>
+            <PlanUnderlay
+              plan={plan}
+              rotationDeg={floor.rotationDeg}
+              crop={crop}
+              outline={outline}
+              shown={underlayShown}
+            />
             <WallShapes
               walls={walls}
               draft={null}
