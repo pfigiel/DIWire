@@ -1,3 +1,4 @@
 @import url('@mantine/core/styles.layer.css');
 @import url('@mantine/dropzone/styles.layer.css');
+@import url('@mantine/tiptap/styles.layer.css');
 @import url('./globals.css');

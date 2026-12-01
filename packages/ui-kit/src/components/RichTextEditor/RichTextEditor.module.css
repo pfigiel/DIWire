@@ -1,0 +1,68 @@
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  margin-bottom: var(--dw-spacing-xs);
+  color: var(--dw-text-color-default);
+  font-size: var(--dw-text-font-size-sm);
+  font-weight: var(--dw-font-weight-medium);
+}
+
+.root {
+  @mixin transition;
+
+  border-color: var(--dw-border-color);
+  border-radius: var(--dw-radius-md);
+  background-color: var(--dw-surface-1-background-color);
+  color: var(--dw-text-color-default);
+  transition-property: border-color;
+
+  &:focus-within {
+    border-color: var(--dw-accent-color-default);
+  }
+}
+
+.toolbar {
+  gap: var(--dw-spacing-sm);
+  padding: var(--dw-spacing-xs);
+  border-bottom: 1px solid var(--dw-border-color);
+  border-radius: var(--dw-radius-md) var(--dw-radius-md) 0 0;
+  background-color: transparent;
+}
+
+.controlsGroup {
+  gap: var(--dw-spacing-xs);
+}
+
+.control {
+  @mixin transition;
+
+  width: var(--dw-control-height-xxs);
+  height: var(--dw-control-height-xxs);
+  border: 0;
+  border-radius: var(--dw-radius-md);
+  background-color: transparent;
+  color: var(--dw-text-color-default);
+  transition-property: background-color, color;
+
+  &:hover {
+    background-color: var(--dw-control-hover-background-color);
+  }
+
+  &[data-active] {
+    background-color: var(--dw-accent-color-subtle);
+    color: var(--dw-accent-color-default);
+  }
+}
+
+.content {
+  background-color: transparent;
+  font-size: var(--dw-text-font-size-md);
+
+  & [contenteditable] {
+    min-height: 3lh;
+    padding: var(--dw-spacing-sm);
+  }
+}

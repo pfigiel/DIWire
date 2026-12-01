@@ -17,7 +17,12 @@
     "@mantine/core": "9.5.1",
     "@mantine/dropzone": "9.5.1",
     "@mantine/hooks": "9.5.1",
+    "@mantine/tiptap": "9.5.1",
     "@tabler/icons-react": "catalog:",
+    "@tiptap/extension-link": "3.34.0",
+    "@tiptap/pm": "3.34.0",
+    "@tiptap/react": "3.34.0",
+    "@tiptap/starter-kit": "3.34.0",
     "clsx": "catalog:"
   },
   "peerDependencies": {
