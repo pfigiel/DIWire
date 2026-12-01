@@ -3,10 +3,12 @@ import type { Floor, Project, Step } from '@/projects/api/project-query'
 
 type FloorEditor = {
   project: Project
+  /** With the changes not saved yet. */
   floor: Floor
   /** The step on screen, which may be an earlier one than the floor has reached. */
   activeStep: Step
-  selectStep: (step: Step) => void
+  /** Saves what is staged first, and stays if that fails. */
+  selectStep: (step: Step) => Promise<void>
 }
 
 export const FloorEditorContext = createContext<FloorEditor | null>(null)

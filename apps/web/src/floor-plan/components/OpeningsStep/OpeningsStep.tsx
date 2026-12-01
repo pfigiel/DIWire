@@ -1,9 +1,9 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Switch, Text } from '@diwire/ui-kit'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { openingMarksOf } from '@/floor-plan/utils/opening-marks-of'
@@ -51,7 +51,8 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
   const { t } = useTranslation()
   const { project, floor } = useFloorEditor()
   const navigate = useNavigate()
-  const update = useUpdateFloor(project.id, floor.id)
+  const { stage, save } = useFloorDraft()
+  const [finishing, startFinishing] = useTransition()
   const { walls } = floor
   const [openings, setOpenings] = useState(() => standingOpeningsOf(floor.openings, walls))
   const [tool, setTool] = useState<OpeningTool>('door')
@@ -77,7 +78,7 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
   const commit = (next: Opening[]) => {
     setOpenings(next)
     setRefused(false)
-    update.mutate({ openings: next })
+    stage({ openings: next })
   }
 
   const select = (id: string | null) => {
@@ -171,13 +172,15 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
     stopEditing()
   }
 
-  const openElectrical = () =>
-    void navigate({
-      to: '/projects/$projectId/floors/$floorId/electrical',
-      params: { projectId: project.id, floorId: floor.id },
-    })
+  const finish = () =>
+    startFinishing(async () => {
+      if (!(await save({ step: 'done' }))) return
 
-  const finish = () => update.mutate({ step: 'done' }, { onSuccess: openElectrical })
+      await navigate({
+        to: '/projects/$projectId/floors/$floorId/electrical',
+        params: { projectId: project.id, floorId: floor.id },
+      })
+    })
 
   const ghost =
     tool === 'select' ||
@@ -219,11 +222,10 @@ export const OpeningsStep = ({ plan, crop, outline }: Props) => {
         </>
       }
       action={
-        <Button loading={update.isPending && update.variables.step !== undefined} onClick={finish}>
+        <Button loading={finishing} onClick={finish}>
           {t('floorPlan.openings.advance')}
         </Button>
       }
-      failed={update.isError}
     >
       <PlanCanvas
         label={t('floorPlan.openings.canvas')}

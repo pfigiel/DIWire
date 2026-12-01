@@ -42,7 +42,7 @@ export const StepLayout = ({ controls, action, failed = false, children }: Props
   const select = (key: string) => {
     const step = steps.find((candidate) => candidate === key)
 
-    if (step !== undefined) selectStep(step)
+    if (step !== undefined) void selectStep(step)
   }
 
   return (

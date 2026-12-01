@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { FloorDraftContext } from '@/floor-plan/contexts/floor-draft'
 import { FloorEditorContext } from '@/floor-plan/contexts/floor-editor'
+import { useDraftedFloor } from '@/floor-plan/hooks/use-drafted-floor'
 import type { Floor, Project, Step } from '@/projects/api/project-query'
 import { CropStep } from '../CropStep'
 import { DimensionsStep } from '../DimensionsStep'
@@ -38,9 +40,17 @@ export const FloorEditor = ({ project, floor }: Props) => {
     floor.step === 'done' ? 'openings' : floor.step,
   )
 
+  const draft = useDraftedFloor(project, floor)
+
+  const selectStep = async (step: Step) => {
+    if (await draft.save()) setActiveStep(step)
+  }
+
   return (
-    <FloorEditorContext value={{ project, floor, activeStep, selectStep: setActiveStep }}>
-      {stepScreenOf(floor, activeStep)}
-    </FloorEditorContext>
+    <FloorDraftContext value={draft}>
+      <FloorEditorContext value={{ project, floor: draft.floor, activeStep, selectStep }}>
+        {stepScreenOf(draft.floor, activeStep)}
+      </FloorEditorContext>
+    </FloorDraftContext>
   )
 }

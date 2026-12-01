@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Logo, Tabs } from '@diwire/ui-kit'
 import { isPlanned } from '@/floor-plan/utils/steps'
 import type { Floor, Project } from '@/projects/api/project-query'
+import { LeaveModal } from '../LeaveModal'
+import { SaveButton } from '../SaveButton'
 import classes from './EditorHeader.module.css'
 
 type Module = 'floorPlan' | 'electrical'
@@ -37,6 +39,8 @@ export const EditorHeader = ({ project, floor, module }: Props) => {
           {t('floorPlan.modules.electrical')}
         </Tabs.Tab>
       </Tabs>
+      <SaveButton />
+      <LeaveModal />
     </div>
   )
 }

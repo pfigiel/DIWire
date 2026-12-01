@@ -1,10 +1,10 @@
 import { IconLock } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Progress, Switch, Text } from '@diwire/ui-kit'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { useDimensions } from '@/floor-plan/hooks/use-dimensions'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Dimension } from '@/floor-plan/utils/dimensions-of'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
@@ -39,8 +39,9 @@ const roomLabelHeightPx = 24
 
 export const DimensionsStep = ({ plan: sheet, crop, outline }: Props) => {
   const { t } = useTranslation()
-  const { project, floor, selectStep } = useFloorEditor()
-  const advance = useUpdateFloor(project.id, floor.id)
+  const { floor, selectStep } = useFloorEditor()
+  const { save } = useFloorDraft()
+  const [advancing, startAdvancing] = useTransition()
   const plan = useDimensions(outline)
   const [editing, setEditing] = useState<Editing>(null)
   const [underlayShown, setUnderlayShown] = useState(true)
@@ -88,6 +89,13 @@ export const DimensionsStep = ({ plan: sheet, crop, outline }: Props) => {
         })
 
   const stopEditing = () => setEditing(null)
+
+  const advance = () =>
+    startAdvancing(async () => {
+      if (await save({ step: furthestStepOf(floor.step, 'openings') })) {
+        await selectStep('openings')
+      }
+    })
 
   const submit = (text: string) => {
     if (editing?.kind === 'dimension') {
@@ -182,20 +190,10 @@ export const DimensionsStep = ({ plan: sheet, crop, outline }: Props) => {
         </>
       }
       action={
-        <Button
-          disabled={plan.unique.length === 0}
-          loading={advance.isPending}
-          onClick={() =>
-            advance.mutate(
-              { step: furthestStepOf(floor.step, 'openings') },
-              { onSuccess: () => selectStep('openings') },
-            )
-          }
-        >
+        <Button disabled={plan.unique.length === 0} loading={advancing} onClick={advance}>
           {t('floorPlan.dimensions.advance')}
         </Button>
       }
-      failed={plan.failed || advance.isError}
     >
       <PlanCanvas
         label={t('floorPlan.dimensions.canvas')}

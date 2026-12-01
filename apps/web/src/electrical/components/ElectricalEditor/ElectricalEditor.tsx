@@ -19,7 +19,8 @@ import { PlanUnderlay } from '@/floor-plan/components/PlanUnderlay'
 import { RoomLabels } from '@/floor-plan/components/RoomLabels'
 import { SpanMark } from '@/floor-plan/components/SpanMark'
 import { WallShapes } from '@/floor-plan/components/WallShapes'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
+import { FloorDraftContext } from '@/floor-plan/contexts/floor-draft'
+import { useDraftedFloor } from '@/floor-plan/hooks/use-drafted-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { regionsOf } from '@/floor-plan/utils/regions-of'
@@ -58,7 +59,7 @@ const reachPx = 24
 
 export const ElectricalEditor = ({ project, floor }: Props) => {
   const { t } = useTranslation()
-  const update = useUpdateFloor(project.id, floor.id)
+  const draft = useDraftedFloor(project, floor)
   const { plan, crop, outline, walls, openings } = floor
   const [points, setPoints] = useState(() => standingPointsOf(floor.points, walls))
   const [tool, setTool] = useState<ElementKind | null>(null)
@@ -81,7 +82,7 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
   const commit = (next: ElectricalPoint[]) => {
     setPoints(next)
     setRefused(false)
-    update.mutate({ points: next })
+    draft.stage({ points: next })
   }
 
   const placedAt = (kind: ElementKind, id: string, at: Point, scale: number) =>
@@ -218,82 +219,79 @@ export const ElectricalEditor = ({ project, floor }: Props) => {
         }
 
   return (
-    <AppShell
-      header={<EditorHeader project={project} floor={floor} module="electrical" />}
-      sidebar={
-        <>
-          <FloorMenu project={project} floor={floor} />
-          <hr className={classes.divider} />
-          <Palette
-            tool={tool}
-            snap={snap}
-            underlayShown={underlayShown}
-            onSelectTool={selectTool}
-            onSnapChange={setSnap}
-            onUnderlayChange={setUnderlayShown}
-          />
-          {update.isError ? (
-            <div role="alert" className={classes.footer}>
-              <Text size="sm">{t('electrical.failed')}</Text>
-            </div>
-          ) : null}
-        </>
-      }
-      aside={{
-        opened: selected !== undefined,
-        content:
-          selected === undefined ? null : (
-            <PointPanel point={selected} refused={refused} onDelete={removeSelected} />
-          ),
-      }}
-    >
-      <PlanCanvas
-        label={t('electrical.canvas')}
-        bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
-        callout={editingCallout ?? refusalCallout}
-        blocked={refusal !== undefined}
-        onClick={pick}
-        onHover={tool === null ? undefined : hover}
-      >
-        {({ scale }) => (
+    <FloorDraftContext value={draft}>
+      <AppShell
+        header={<EditorHeader project={project} floor={floor} module="electrical" />}
+        sidebar={
           <>
-            <PlanUnderlay
-              plan={plan}
-              rotationDeg={floor.rotationDeg}
-              crop={crop}
-              outline={outline}
-              shown={underlayShown}
+            <FloorMenu project={project} floor={floor} />
+            <hr className={classes.divider} />
+            <Palette
+              tool={tool}
+              snap={snap}
+              underlayShown={underlayShown}
+              onSelectTool={selectTool}
+              onSnapChange={setSnap}
+              onUnderlayChange={setUnderlayShown}
             />
-            <WallShapes
-              walls={walls}
-              draft={null}
-              start={null}
-              selectedId={null}
-              selectable={false}
-              scale={scale}
-            />
-            <g className={classes.inert}>
-              <OpeningShapes
-                openings={openings}
-                walls={walls}
-                ghost={undefined}
-                selectedId={null}
-              />
-            </g>
-            <RoomLabels rooms={rooms} renamable={false} scale={scale} />
-            <PointShapes
-              points={points}
-              walls={walls}
-              ghost={ghost && { point: ghost.point, blocked: refusal !== undefined }}
-              selectedId={selectedId}
-              scale={scale}
-            />
-            {shownMarksAt(scale).map(({ side, mark, label }) => (
-              <SpanMark key={side} mark={mark} label={label} state="unverified" scale={scale} />
-            ))}
           </>
-        )}
-      </PlanCanvas>
-    </AppShell>
+        }
+        aside={{
+          opened: selected !== undefined,
+          content:
+            selected === undefined ? null : (
+              <PointPanel point={selected} refused={refused} onDelete={removeSelected} />
+            ),
+        }}
+      >
+        <PlanCanvas
+          label={t('electrical.canvas')}
+          bounds={{ x: 0, y: 0, width: outline.widthCm, height: outline.heightCm }}
+          callout={editingCallout ?? refusalCallout}
+          blocked={refusal !== undefined}
+          onClick={pick}
+          onHover={tool === null ? undefined : hover}
+        >
+          {({ scale }) => (
+            <>
+              <PlanUnderlay
+                plan={plan}
+                rotationDeg={floor.rotationDeg}
+                crop={crop}
+                outline={outline}
+                shown={underlayShown}
+              />
+              <WallShapes
+                walls={walls}
+                draft={null}
+                start={null}
+                selectedId={null}
+                selectable={false}
+                scale={scale}
+              />
+              <g className={classes.inert}>
+                <OpeningShapes
+                  openings={openings}
+                  walls={walls}
+                  ghost={undefined}
+                  selectedId={null}
+                />
+              </g>
+              <RoomLabels rooms={rooms} renamable={false} scale={scale} />
+              <PointShapes
+                points={points}
+                walls={walls}
+                ghost={ghost && { point: ghost.point, blocked: refusal !== undefined }}
+                selectedId={selectedId}
+                scale={scale}
+              />
+              {shownMarksAt(scale).map(({ side, mark, label }) => (
+                <SpanMark key={side} mark={mark} label={label} state="unverified" scale={scale} />
+              ))}
+            </>
+          )}
+        </PlanCanvas>
+      </AppShell>
+    </FloorDraftContext>
   )
 }

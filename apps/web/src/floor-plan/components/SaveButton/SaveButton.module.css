@@ -1,0 +1,6 @@
+.root {
+  display: flex;
+  gap: var(--dw-spacing-md);
+  align-items: center;
+  margin-inline-start: auto;
+}

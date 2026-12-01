@@ -5,11 +5,6 @@
   border-top: 1px solid var(--dw-border-color);
 }
 
-.footer {
-  margin-top: auto;
-  padding-top: var(--dw-spacing-md);
-}
-
 /* Doors and windows are only drawn here; they cannot be picked, so the pointer passes through them. */
 .inert {
   pointer-events: none;

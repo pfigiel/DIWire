@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { standingPointsOf } from '@/electrical/utils/points'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import type { Dimension } from '@/floor-plan/utils/dimensions-of'
 import { standingOpeningsOf } from '@/floor-plan/utils/openings'
@@ -12,7 +13,6 @@ import {
   standingLocksOf,
 } from '@/floor-plan/utils/solved-walls-of'
 import type { Lock, Outline, Wall } from '@/projects/api/project-query'
-import { useUpdateFloor } from './use-update-floor'
 
 /** An edit that was refused: the value asked for, and the dimensions whose locks stood in its way. */
 type Refusal = {
@@ -52,8 +52,8 @@ const startOf = (walls: Wall[], locks: Lock[], outline: Outline) => {
 }
 
 export const useDimensions = (outline: Outline) => {
-  const { project, floor } = useFloorEditor()
-  const update = useUpdateFloor(project.id, floor.id)
+  const { floor } = useFloorEditor()
+  const { stage } = useFloorDraft()
   const [{ walls, locks }, setPlan] = useState(() => startOf(floor.walls, floor.locks, outline))
   const [names, setNames] = useState(floor.rooms)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
@@ -68,7 +68,7 @@ export const useDimensions = (outline: Outline) => {
 
   const saveStart = useEffectEvent(() => {
     if (moved(floor.walls, walls) || locks.length !== floor.locks.length) {
-      update.mutate({
+      stage({
         walls,
         locks,
         openings: standingOpeningsOf(floor.openings, walls),
@@ -148,7 +148,7 @@ export const useDimensions = (outline: Outline) => {
     setPlan({ walls: solved, locks: next })
     setNames(settled)
     setRefusal(null)
-    update.mutate({
+    stage({
       walls: solved,
       locks: next,
       rooms: settled,
@@ -162,14 +162,14 @@ export const useDimensions = (outline: Outline) => {
 
     setPlan({ walls, locks: next })
     setRefusal(null)
-    update.mutate({ locks: next })
+    stage({ locks: next })
   }
 
   const rename = (room: Region, name: string) => {
     const next = renamedRoomsOf(names, room, regions, name)
 
     setNames(next)
-    update.mutate({ rooms: next })
+    stage({ rooms: next })
   }
 
   return {
@@ -179,7 +179,6 @@ export const useDimensions = (outline: Outline) => {
     regions,
     names,
     refusal,
-    failed: update.isError,
     lockOf,
     lock,
     unlock,

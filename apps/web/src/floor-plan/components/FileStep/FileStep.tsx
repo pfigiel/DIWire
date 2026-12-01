@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dropzone, Text } from '@diwire/ui-kit'
 import { removePlanImage, uploadPlanImage } from '@/floor-plan/api/plan-storage'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { usePlanImageUrl } from '@/floor-plan/hooks/use-plan-image-url'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import { sheetBoundsOf } from '@/floor-plan/utils/geometry'
 import {
   pageRasterOf,
@@ -28,8 +28,8 @@ const accepted = ['application/pdf', 'image/jpeg', 'image/png']
 
 export const FileStep = () => {
   const { t } = useTranslation()
-  const { project, floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor(project.id, floor.id)
+  const { floor, selectStep } = useFloorEditor()
+  const { save } = useFloorDraft()
   const storedPlan = floor.plan
   const storedUrl = usePlanImageUrl(storedPlan?.imagePath)
   const [replacing, setReplacing] = useState(storedPlan === null)
@@ -45,7 +45,7 @@ export const FileStep = () => {
           : await pageRasterOf(choice.selection.pdf, choice.page ?? 1)
       const imagePath = await uploadPlanImage(raster.blob)
 
-      await update.mutateAsync({
+      const saved = await save({
         plan: {
           name: choice.selection.name,
           page: choice.selection.kind === 'pages' ? choice.page : null,
@@ -57,6 +57,8 @@ export const FileStep = () => {
         crop: null,
         step: 'crop',
       })
+
+      if (!saved) throw new Error('The floor did not save its new plan')
 
       if (storedPlan !== null) await removePlanImage(storedPlan.imagePath).catch(() => undefined)
     },
@@ -83,7 +85,7 @@ export const FileStep = () => {
   }
 
   const proceed = () => {
-    if (selection === undefined) selectStep('crop')
+    if (selection === undefined) void selectStep('crop')
     else saving.mutate({ selection, page })
   }
 

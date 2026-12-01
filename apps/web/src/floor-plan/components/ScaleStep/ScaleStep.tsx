@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, NumberInput, Text } from '@diwire/ui-kit'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { hits } from '@/floor-plan/utils/span-mark-of'
 import { furthestStepOf } from '@/floor-plan/utils/steps'
@@ -56,14 +56,25 @@ const middleOf = ({ from, to }: { from: Point; to: Point }) => ({
 
 export const ScaleStep = ({ plan, crop }: Props) => {
   const { t } = useTranslation()
-  const { project, floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor(project.id, floor.id)
+  const { floor, selectStep } = useFloorEditor()
+  const { stage, save } = useFloorDraft()
+  const [advancing, startAdvancing] = useTransition()
   const [width, setWidth] = useState(floor.outline?.widthCm ?? null)
   const [height, setHeight] = useState(floor.outline?.heightCm ?? null)
   const [editing, setEditing] = useState<Editing>(null)
   // The fields keep their own text, so a value typed on the plan reaches them by remounting them.
   const [typedOnPlan, setTypedOnPlan] = useState(0)
   const values = { width, height }
+
+  const resize = (side: Side, value: number | null) => {
+    const next = { ...values, [side]: value }
+
+    if (side === 'width') setWidth(value)
+    else setHeight(value)
+
+    if (next.width && next.height)
+      stage({ outline: { widthCm: next.width, heightCm: next.height } })
+  }
 
   const pick = (point: Point, scale: number) => {
     const lines = linesOf(crop, scale)
@@ -82,9 +93,7 @@ export const ScaleStep = ({ plan, crop }: Props) => {
     if (editing !== null && length > 0) {
       const rounded = Math.round(length * 100) / 100
 
-      if (editing.side === 'width') setWidth(rounded)
-      else setHeight(rounded)
-
+      resize(editing.side, rounded)
       setTypedOnPlan((count) => count + 1)
     }
 
@@ -115,17 +124,15 @@ export const ScaleStep = ({ plan, crop }: Props) => {
           ),
         }
 
-  const save = () => {
-    if (width === null || height === null) return
+  const advance = () =>
+    startAdvancing(async () => {
+      if (!width || !height) return
 
-    update.mutate(
-      {
-        outline: { widthCm: width, heightCm: height },
-        step: furthestStepOf(floor.step, 'walls'),
-      },
-      { onSuccess: () => selectStep('walls') },
-    )
-  }
+      const outline = { widthCm: width, heightCm: height }
+      const step = furthestStepOf(floor.step, 'walls')
+
+      if (await save({ outline, step })) await selectStep('walls')
+    })
 
   return (
     <StepLayout
@@ -140,24 +147,23 @@ export const ScaleStep = ({ plan, crop }: Props) => {
               label={t('floorPlan.scale.width')}
               unit={t('floorPlan.scale.unit')}
               defaultValue={width}
-              onChange={setWidth}
+              onChange={(value) => resize('width', value)}
             />
             <NumberInput
               key={`height-${typedOnPlan}`}
               label={t('floorPlan.scale.height')}
               unit={t('floorPlan.scale.unit')}
               defaultValue={height}
-              onChange={setHeight}
+              onChange={(value) => resize('height', value)}
             />
           </div>
         </>
       }
       action={
-        <Button disabled={!width || !height} loading={update.isPending} onClick={save}>
+        <Button disabled={!width || !height} loading={advancing} onClick={advance}>
           {t('floorPlan.scale.next')}
         </Button>
       }
-      failed={update.isError}
     >
       <PlanCanvas label={t('floorPlan.scale.canvas')} bounds={crop} callout={field} onClick={pick}>
         {({ scale }) => {

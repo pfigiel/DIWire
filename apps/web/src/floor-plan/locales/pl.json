@@ -28,6 +28,17 @@
   },
   "underlay": "Rzut pod spodem",
   "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+  "save": {
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "failed": "Nie udało się zapisać.",
+    "leave": {
+      "title": "Wyjść bez zapisywania?",
+      "warning": "Nie udało się zapisać ostatnich zmian. Jeśli teraz wyjdziesz, przepadną.",
+      "confirm": "Wyjdź bez zapisywania",
+      "cancel": "Zostań"
+    }
+  },
   "zoom": {
     "out": "Pomniejsz",
     "in": "Powiększ",

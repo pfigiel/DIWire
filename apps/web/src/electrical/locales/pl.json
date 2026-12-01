@@ -41,6 +41,5 @@
     "distance": "Odległość w centymetrach",
     "refused": "Punktu nie da się tak przesunąć. Na ścianie jego środek musi leżeć co najmniej {{clearance}} od narożnika, drzwi i okna sięgającego podłogi, a w pomieszczeniu nie może przejść za ścianę.",
     "delete": "Usuń punkt"
-  },
-  "failed": "Nie udało się zapisać. Spróbuj ponownie."
+  }
 }

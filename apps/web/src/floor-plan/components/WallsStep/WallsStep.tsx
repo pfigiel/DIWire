@@ -1,10 +1,10 @@
 import { IconPencil, IconPointer, IconTrash } from '@tabler/icons-react'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton, SegmentedControl, Switch, Text } from '@diwire/ui-kit'
 import { carriedPointsOf } from '@/electrical/utils/points'
+import { useFloorDraft } from '@/floor-plan/contexts/floor-draft'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
-import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
 import type { Point } from '@/floor-plan/utils/geometry'
 import { namedRoomsOf } from '@/floor-plan/utils/named-rooms-of'
 import { carriedOpeningsOf } from '@/floor-plan/utils/openings'
@@ -46,8 +46,9 @@ const defaultCustomThicknessCm = 20
 
 export const WallsStep = ({ plan, crop, outline }: Props) => {
   const { t } = useTranslation()
-  const { project, floor, selectStep } = useFloorEditor()
-  const update = useUpdateFloor(project.id, floor.id)
+  const { floor, selectStep } = useFloorEditor()
+  const { stage, save } = useFloorDraft()
+  const [advancing, startAdvancing] = useTransition()
   const [walls, setWalls] = useState(floor.walls)
   const [openings, setOpenings] = useState(floor.openings)
   const [points, setPoints] = useState(floor.points)
@@ -80,7 +81,7 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
     setOpenings(carried)
     setPoints(carriedPoints)
     // A verified dimension names wall faces, and says nothing reliable once those walls change.
-    update.mutate({ walls: next, locks: [], openings: carried, points: carriedPoints })
+    stage({ walls: next, locks: [], openings: carried, points: carriedPoints })
   }
 
   const retype = (id: string, toKind: WallKind, thicknessCm: number) =>
@@ -129,6 +130,13 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
   }, [])
 
   const thicknessCm = thicknessOf(kind)
+
+  const advance = () =>
+    startAdvancing(async () => {
+      if (await save({ step: furthestStepOf(floor.step, 'dimensions') })) {
+        await selectStep('dimensions')
+      }
+    })
 
   const wallTo = (id: string, to: Point, scale: number) =>
     start === null
@@ -218,20 +226,10 @@ export const WallsStep = ({ plan, crop, outline }: Props) => {
         </>
       }
       action={
-        <Button
-          disabled={rooms.length === 0}
-          loading={update.isPending && update.variables.step !== undefined}
-          onClick={() =>
-            update.mutate(
-              { step: furthestStepOf(floor.step, 'dimensions') },
-              { onSuccess: () => selectStep('dimensions') },
-            )
-          }
-        >
+        <Button disabled={rooms.length === 0} loading={advancing} onClick={advance}>
           {t('floorPlan.walls.next')}
         </Button>
       }
-      failed={update.isError}
     >
       <PlanCanvas
         label={t('floorPlan.walls.canvas')}
