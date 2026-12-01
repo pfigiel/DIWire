@@ -101,7 +101,17 @@ const point = z.object({
     .min(1)
     .max(50),
   note: z.string().max(10000).optional(),
+  controls: z.array(z.uuid()).max(2000).optional(),
 })
+
+type ElectricalPoint = z.infer<typeof point>
+
+/** A switch can only be linked to a light point that is on the same floor. */
+const controlsNamePoints = (points: ElectricalPoint[]) => {
+  const ids = new Set(points.map(({ id }) => id))
+
+  return points.every(({ controls = [] }) => controls.every((id) => ids.has(id)))
+}
 
 export const floorChangesSchema = z
   .object({
@@ -126,6 +136,6 @@ export const floorChangesSchema = z
       .array(z.object({ name: z.string().trim().min(1).max(60), x: z.number(), y: z.number() }))
       .max(500),
     openings: z.array(opening).max(1000),
-    points: z.array(point).max(2000),
+    points: z.array(point).max(2000).refine(controlsNamePoints),
   })
   .partial()
