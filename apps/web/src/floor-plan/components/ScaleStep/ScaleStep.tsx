@@ -3,11 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { Button, NumberInput, Text } from '@diwire/ui-kit'
 import { useFloorEditor } from '@/floor-plan/contexts/floor-editor'
 import { useUpdateFloor } from '@/floor-plan/hooks/use-update-floor'
+import type { Point } from '@/floor-plan/utils/geometry'
+import { hits } from '@/floor-plan/utils/span-mark-of'
 import { furthestStepOf } from '@/floor-plan/utils/steps'
+import { typedLengthOf } from '@/floor-plan/utils/typed-length-of'
 import { centimetersLabelOf } from '@/formatting/labels'
 import type { Plan, Rect } from '@/projects/api/project-query'
 import { CroppedPlan } from '../CroppedPlan'
-import { DimensionLine } from '../DimensionLine'
+import { DimensionLine, labelSizeOf } from '../DimensionLine'
+import { InlineField } from '../InlineField'
 import { PlanCanvas } from '../PlanCanvas'
 import { StepLayout } from '../StepLayout'
 import classes from './ScaleStep.module.css'
@@ -17,11 +21,32 @@ type Props = {
   crop: Rect
 }
 
+type Side = 'width' | 'height'
+
+/** Which side is being typed on the plan, and where its label sat when the typing began. */
+type Editing = { side: Side; at: Point } | null
+
 const dimensionOffsetPx = 36
 const unset = '—'
 
 const labelOf = (centimeters: number | null) =>
   centimeters === null ? unset : centimetersLabelOf(centimeters)
+
+const linesOf = (crop: Rect, scale: number) => {
+  const offset = dimensionOffsetPx / scale
+  const right = crop.x + crop.width
+  const bottom = crop.y + crop.height
+
+  return {
+    width: { from: { x: crop.x, y: crop.y - offset }, to: { x: right, y: crop.y - offset } },
+    height: { from: { x: crop.x - offset, y: crop.y }, to: { x: crop.x - offset, y: bottom } },
+  }
+}
+
+const middleOf = ({ from, to }: { from: Point; to: Point }) => ({
+  x: (from.x + to.x) / 2,
+  y: (from.y + to.y) / 2,
+})
 
 export const ScaleStep = ({ plan, crop }: Props) => {
   const { t } = useTranslation()
@@ -29,6 +54,54 @@ export const ScaleStep = ({ plan, crop }: Props) => {
   const update = useUpdateFloor(project.id, floor.id)
   const [width, setWidth] = useState(floor.outline?.widthCm ?? null)
   const [height, setHeight] = useState(floor.outline?.heightCm ?? null)
+  const [editing, setEditing] = useState<Editing>(null)
+  // The fields keep their own text, so a value typed on the plan reaches them by remounting them.
+  const [typedOnPlan, setTypedOnPlan] = useState(0)
+  const values = { width, height }
+
+  const pick = (point: Point, scale: number) => {
+    const lines = linesOf(crop, scale)
+    const side = (['width', 'height'] as const).find((candidate) =>
+      hits(point, middleOf(lines[candidate]), labelSizeOf(labelOf(values[candidate])), scale),
+    )
+
+    setEditing(side === undefined ? null : { side, at: middleOf(lines[side]) })
+  }
+
+  const stopEditing = () => setEditing(null)
+
+  const submit = (text: string) => {
+    const length = typedLengthOf(text)
+
+    if (editing !== null && length > 0) {
+      const rounded = Math.round(length * 100) / 100
+
+      if (editing.side === 'width') setWidth(rounded)
+      else setHeight(rounded)
+
+      setTypedOnPlan((count) => count + 1)
+    }
+
+    stopEditing()
+  }
+
+  const field =
+    editing === null
+      ? undefined
+      : {
+          at: editing.at,
+          side: 'over' as const,
+          content: (
+            <InlineField
+              key={editing.side}
+              label={t(`floorPlan.scale.${editing.side}`)}
+              initial={String(values[editing.side] ?? '')}
+              size={6}
+              onSubmit={submit}
+              onCancel={stopEditing}
+            />
+          ),
+        }
 
   const save = () => {
     if (width === null || height === null) return
@@ -51,12 +124,14 @@ export const ScaleStep = ({ plan, crop }: Props) => {
           </Text>
           <div className={classes.fields}>
             <NumberInput
+              key={`width-${typedOnPlan}`}
               label={t('floorPlan.scale.width')}
               unit={t('floorPlan.scale.unit')}
               defaultValue={width}
               onChange={setWidth}
             />
             <NumberInput
+              key={`height-${typedOnPlan}`}
               label={t('floorPlan.scale.height')}
               unit={t('floorPlan.scale.unit')}
               defaultValue={height}
@@ -72,27 +147,15 @@ export const ScaleStep = ({ plan, crop }: Props) => {
       }
       failed={update.isError}
     >
-      <PlanCanvas label={t('floorPlan.scale.canvas')} bounds={crop}>
+      <PlanCanvas label={t('floorPlan.scale.canvas')} bounds={crop} callout={field} onClick={pick}>
         {({ scale }) => {
-          const offset = dimensionOffsetPx / scale
-          const right = crop.x + crop.width
-          const bottom = crop.y + crop.height
+          const lines = linesOf(crop, scale)
 
           return (
             <>
               <CroppedPlan plan={plan} rotationDeg={floor.rotationDeg} crop={crop} />
-              <DimensionLine
-                from={{ x: crop.x, y: crop.y - offset }}
-                to={{ x: right, y: crop.y - offset }}
-                label={labelOf(width)}
-                scale={scale}
-              />
-              <DimensionLine
-                from={{ x: crop.x - offset, y: crop.y }}
-                to={{ x: crop.x - offset, y: bottom }}
-                label={labelOf(height)}
-                scale={scale}
-              />
+              <DimensionLine {...lines.width} label={labelOf(width)} scale={scale} />
+              <DimensionLine {...lines.height} label={labelOf(height)} scale={scale} />
             </>
           )
         }}

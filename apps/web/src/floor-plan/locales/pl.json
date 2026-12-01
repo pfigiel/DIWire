@@ -60,7 +60,7 @@
     "next": "Dalej: skala"
   },
   "scale": {
-    "hint": "Wpisz zewnętrzną szerokość i wysokość budynku ze swojego rzutu.",
+    "hint": "Wpisz zewnętrzną szerokość i wysokość budynku ze swojego rzutu — tutaj albo w polach wymiarów na rzucie.",
     "width": "Szerokość",
     "height": "Wysokość",
     "unit": "cm",

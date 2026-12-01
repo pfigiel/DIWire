@@ -5,6 +5,10 @@
   vector-effect: non-scaling-stroke;
 }
 
+.tag {
+  cursor: pointer;
+}
+
 .pill {
   fill: var(--dw-surface-1-background-color);
   stroke: var(--dw-border-color);
