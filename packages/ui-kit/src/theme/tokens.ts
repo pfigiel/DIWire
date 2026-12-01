@@ -52,7 +52,15 @@ export const tokens = {
   /** What a plan lies on: darker than the page, so the sheet's own paper stands out. */
   workspace: { background: { color: '#e3e6eb' } },
   /** Each group of electrical fittings is told apart on the plan by its own colour. */
-  electrical: { sockets: { color: '#e8590c' } },
+  electrical: {
+    sockets: { color: '#e8590c' },
+    lights: { color: '#b98300' },
+    switches: { color: '#475569' },
+    network: { color: '#2563eb' },
+    tv: { color: '#0d9488' },
+    audio: { color: '#db2777' },
+    wires: { color: '#7c3aed' },
+  },
   shadow: { md: '0 4px 16px rgb(22 24 29 / 8%)' },
   motion: { duration: '200ms', easing: 'ease' },
 } as const
